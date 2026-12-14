@@ -79,8 +79,31 @@ class PlasMAAGInputs(unittest.TestCase):
             rows.append(dict(row, assembly=str(source)))
         state, output = self.prepare(rows, assembler='megahit')
         self.assertEqual((output / 'reads-and-assembly.tsv').read_text().splitlines()[0], 'read1\tread2\tcontigs')
-        self.assertEqual((output / 'sample_1/contigs.fasta').read_text(), '>shared\n' + 'TGCA' * 600 + '\n')
+        # PlasMAAG's process_blastout.py needs a "_len=" token in MEGAHIT contig IDs.
+        self.assertEqual((output / 'sample_1/contigs.fasta').read_text(), '>shared_len=2400\n' + 'TGCA' * 600 + '\n')
         self.assertEqual([s['contigs'] for s in state['samples']], [1, 1])
+        self.assertEqual(state['samples'][0]['renamed'], {'shared_len=2400': 'shared'})
+
+    def test_megahit_validate_restores_original_ids(self):
+        rows = []
+        for i, row in enumerate(self.rows):
+            source = self.base / f'{i}.fa.gz'
+            source.write_bytes(gzip.compress(('>shared details\n' + ('ACGT' if i == 0 else 'TGCA') * 600 + '\n').encode()))
+            rows.append(dict(row, assembly=str(source)))
+        state, output = self.prepare(rows, assembler='megahit')
+        native = self.base / 'native_megahit'; native.mkdir()
+        for category in ['candidate_plasmids', 'candidate_genomes', 'candidate_virus']:
+            (native / category).mkdir()
+            (native / (category + '.tsv')).write_text('clustername\tcontigname\n')
+        # Circular-cluster names embed the seed contig ID, which carries "_len=" in MEGAHIT mode.
+        cluster = 'S0CS0Cshared_len=2400_circ_plas'
+        (native / 'candidate_plasmids.tsv').write_text('clustername\tcontigname\n' + cluster + '\tS0Cshared_len=2400\n')
+        (native / ('candidate_plasmids/' + cluster + '.fna')).write_text('>S0Cshared_len=2400\n' + 'ACGT' * 600 + '\n')
+        for name in ['plasmid_scores.tsv', 'virus_genomes_scores.tsv']:
+            (native / name).write_text('clustername\tchromosome_score\tplasmid_score\tvirus_score\n' + cluster + '\t0.01\t0.98\t0.01\n')
+        manifest = MODULE.validate(output / 'sample-map.json', native, self.base / 'export_megahit')
+        first = self.base / 'export_megahit' / manifest['samples'][0]['relative_directory'] / (cluster + '.fna')
+        self.assertEqual(first.read_text(), '>shared\n' + 'ACGT' * 600 + '\n')
 
     def test_mismatched_final_dna_rejected(self):
         state, output = self.prepare(); native = self.native(state, output)

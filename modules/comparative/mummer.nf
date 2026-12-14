@@ -24,7 +24,12 @@ process MUMMER {
     script:
     """
     cp -- "\${BASH_SOURCE[0]}" '${meta.id}.MUMMER.task_command.sh'
-    nucmer --prefix ${meta.id} ${reference_plasmids} ${plasmid_contigs}
-    show-coords -r ${meta.id}.delta > ${meta.id}.coords
+    # NUCmer can leave a reference-sized .ntref behind if it exits early.
+    prefix='${meta.id}'
+    trap 'rm -f -- "\${prefix}.ntref" "\${prefix}.mgaps" "\${prefix}.mums" || true' EXIT
+    ${params.mummer_bin ? "export PATH='${params.mummer_bin}':\$PATH" : ''}
+    ${params.mummer_lib ? "export LD_LIBRARY_PATH='${params.mummer_lib}':\$LD_LIBRARY_PATH" : ''}
+    nucmer ${params.mummer_bin ? "-t ${task.cpus}" : ''} --prefix "\$prefix" '${reference_plasmids}' '${plasmid_contigs}'
+    show-coords -r "\${prefix}.delta" > "\${prefix}.coords"
     """
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run fixed Platon1.7 with audited calls and four summary-log repairs."""
+"""Run fixed Platon1.7 with audited calls, four summary-log repairs and the inc-type bitscore parse repair."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv
@@ -119,6 +119,23 @@ def repair_no_hit_logging(program):
                                               fromfile='original/functions.py', tofile='effective/functions.py'))}
 
 
+def repair_inc_type_bitscore(program):
+    """Repair the inc-type BLAST hit parse: bitscore arrives as decimal text."""
+    module = program.pf
+    source = Path(module.__file__).read_text()
+    old = "'bitscore': int(cols[6])"
+    if source.count(old) != 1: raise ValueError('Unexpected fixed Platon inc-type bitscore parse')
+    patched = source.replace(old, "'bitscore': float(cols[6])")
+    namespace = {'__name__': 'platon_inc_bitscore_compat'}
+    exec(compile(patched, 'platon_inc_bitscore_compat.py', 'exec'), namespace)
+    setattr(module, 'search_inc_type', namespace['search_inc_type'])
+    return {'scope': 'inc-type hit bitscore parse int->float only; search commands, thresholds, hit selection and classification unchanged',
+            'original_sha256': hashlib.sha256(source.encode()).hexdigest(),
+            'effective_sha256': hashlib.sha256(patched.encode()).hexdigest(),
+            'diff': ''.join(difflib.unified_diff(source.splitlines(True), patched.splitlines(True),
+                                              fromfile='original/functions.py', tofile='effective/functions.py'))}
+
+
 def validate_outputs(prefix, records, eligible, header):
     table, plasmids, details = [Path(prefix + suffix) for suffix in ['.tsv', '.plasmid.fasta', '.json']]
     synthesized = False
@@ -171,7 +188,7 @@ def run(args):
         raise ValueError('Platon prefix must be one filename component')
     if args.threads < 1: raise ValueError('Platon threads must be positive')
     if Path(args.record).exists(): raise ValueError('Platon runtime record already exists')
-    metadata = {'sample_id': args.prefix, 'method': 'fixed Platon1.7 default accuracy + meta; four zero-hit summary logs repaired, scientific search/filter code unchanged',
+    metadata = {'sample_id': args.prefix, 'method': 'fixed Platon1.7 default accuracy + meta; four zero-hit summary logs and inc-type bitscore parse repaired, scientific search/filter code unchanged',
                 'commands': [], 'worker_errors': []}
     audit = ChildAudit()
     try:
@@ -180,6 +197,7 @@ def run(args):
         installed = {p.name: sha(p) for p in package.glob('*.py')}
         if installed != SOURCE_SHA256: raise ValueError('Unsupported Platon source; expected fixed1.7 commit3cce2dd2')
         metadata['zero_hit_logging_repair'] = repair_no_hit_logging(program)
+        metadata['inc_type_bitscore_repair'] = repair_inc_type_bitscore(program)
         constants = importlib.import_module('platon.constants')
         metadata.update(source_commit='3cce2dd295348e25be4b5bd64f3622c2603d6ba0', source_sha256=installed,
                         python_executable=sys.executable, python_version=sys.version)

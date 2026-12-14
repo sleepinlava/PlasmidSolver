@@ -55,11 +55,18 @@ workflow ILLUMINA {
         nohost: true
     }
     ch_host_ref = ch_br.host.map { meta, _r1, _r2 -> tuple(meta, file(meta.host_reference)) }
-    BOWTIE2_BUILD_HOST(ch_host_ref)
+    // 同一参考基因组只建一次索引，再按参考路径分发回各样本，
+    // 避免大队列里 72 个样本重复跑 72 次 32 线程的 bowtie2-build。
+    ch_uniq_ref = ch_host_ref.map { _meta, ref -> ref }.unique()
+        .map { ref -> tuple([id: ref.baseName, ref_path: ref.toString()], ref) }
+    BOWTIE2_BUILD_HOST(ch_uniq_ref)
     ch_report_events = ch_report_events.mix(reportEvidence([channels: BOWTIE2_BUILD_HOST.out], '01_qc', 'BOWTIE2_BUILD_HOST'))
+    ch_index_keyed = BOWTIE2_BUILD_HOST.out.index.map { bmeta, index -> tuple(bmeta.ref_path, index) }
     ch_host_matched = ch_br.host.join(ch_host_ref,
         failOnDuplicate: true, failOnMismatch: true)
-        .join(BOWTIE2_BUILD_HOST.out.index, failOnDuplicate: true, failOnMismatch: true)
+        .map { meta, r1, r2, ref -> tuple(ref.toString(), meta, r1, r2, ref) }
+        .combine(ch_index_keyed, by: 0)
+        .map { _key, meta, r1, r2, ref, index -> tuple(meta, r1, r2, ref, index) }
     BOWTIE2_ALIGN_HOST(
         ch_host_matched.map { meta, r1, r2, _reference, _index -> tuple(meta, [r1, r2]) },
         ch_host_matched.map { meta, _r1, _r2, _reference, index -> tuple(meta, index) },

@@ -24,7 +24,7 @@ class PlasxScoreTests(unittest.TestCase):
             outputs = [base / n for n in ['out.fa', 'pred.tsv', 'cons.tsv']]
             args = ['Rscript', os.environ.get('AUTOPLASM_CONSENSUS_SCRIPT', str(ROOT / 'bin/plasmid_consensus.R')),
                     '--assembly', str(base / 'assembly.fa'), '--genomad-summary', str(base / 'genomad.tsv'),
-                    '--extra', str(source), '--weights', 'genomad:0,plasx:1']
+                    '--extra', str(source), '--method', 'weighted_vote', '--weights', 'genomad:0,plasx:1']
             for flag, path in zip(['--out-fasta', '--out-predictions', '--out-consensus'], outputs):
                 args += [flag, str(path)]
             result = subprocess.run(args, capture_output=True, text=True)
@@ -61,9 +61,12 @@ class PlasxScoreTests(unittest.TestCase):
         self.assertEqual({r['contig_id'] for r in consensus if r['plasmid_call'] == 'plasmid'}, expected)
         for row in predictions:
             self.assertEqual(float(row['plasmid_score']), scores[row['contig_id']])
-            self.assertEqual(row['classification'], 'plasmid' if row['contig_id'] in expected else 'chromosome')
+            self.assertEqual(row['classification'], 'plasmid' if row['contig_id'] in expected else 'not_called_plasmid')
         self.assertEqual(fasta, ''.join('>' + n + '\n' + sequences[n] + '\n' for n in sequences if n in expected))
-        self.assertTrue(all(row['plasx'] == row['plasmid_call'] for row in consensus))
+        for row in consensus:
+            positive = row['contig_id'] in expected
+            self.assertEqual(row['plasx'], 'plasmid' if positive else 'not_called_plasmid')
+            self.assertEqual(row['plasmid_call'], 'plasmid' if positive else 'not_selected')
 
     def test_invalid_probabilities_fail_before_output(self):
         for score in ['', 'bad', 'NA', 'NaN', 'Inf', '-0.1', '1.1']:

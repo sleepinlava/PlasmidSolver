@@ -103,10 +103,26 @@ def check(native_args,tool='mob_recon',allow_optional=False):
         raise PreparationRequired('Optional filter DB/prefix readiness has not been implemented; original native support remains pending validation')
     missing=[name for name,path in paths.items() if not Path(path).is_file() or Path(path).stat().st_size==0]
     if missing:raise PreparationRequired('Required prepared resources missing/empty: '+','.join(missing))
+    # mob_recon searches contigs against these references with `blastn -db <fasta>`,
+    # which reads prebuilt makeblastdb indexes next to the FASTA. Checking only the
+    # FASTA's presence lets a missing index pass and silently degrade every contig to
+    # molecule_type=chromosome (no plasmid_*.fasta), because mob_recon logs the BLAST
+    # error and continues. Require the indexes here instead.
+    blastdb_refs={'mob_recon':['repetitive_mask_file','plasmid_ref_db']}.get(tool,[])
+    missing_indexes=[]
+    for name in blastdb_refs:
+        if name not in paths:continue
+        for suffix in ('.nin','.nhr','.nsq'):
+            index=Path(str(paths[name])+suffix)
+            if not index.is_file() or index.stat().st_size==0:
+                missing_indexes.append(str(index))
+    if missing_indexes:
+        raise PreparationRequired('BLAST indexes missing/empty for MOB references (run makeblastdb): '+','.join(missing_indexes))
     version=taxonomy_schema(paths['ETE3DBTAXAFILE'])
     return dict(tool='MOB-suite',entrypoint=tool,version='3.1.9',preparation_presence_checks=True,
                 taxonomy_schema_version=version,selected_paths=paths,optional_filter_validation_deferred=optional,
-                scope='No native science invoked by this check; preparation presence/schema only, not full DB validity/cache identity/optional filter or nonviral provenance certification.')
+                blastdb_indexes_checked={name:str(paths[name]) for name in blastdb_refs if name in paths},
+                scope='No native science invoked by this check; preparation presence/schema/indexes only, not full DB validity/cache identity/optional filter or nonviral provenance certification.')
 
 
 def guarded_main(tool,native_args):

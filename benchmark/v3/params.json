@@ -1,0 +1,12 @@
+{
+  "sample_seeds": {"GUT07":20261221,"GUT08":20261222,"GUT09":20261223,"GUT10":20261224,"GUT11":20261225},
+  "pairs":16666667,
+  "lognormal_sigma":1.35,
+  "duplicate_rate":0.02,
+  "random_fraction":0.005,
+  "biological_fractions":{"human_mt":0.0001,"crAssphage":0.001,"yeast_chrI":0.0005},
+  "target_assemblies":120,
+  "min_species_names":80,
+  "min_distinct_plasmid_sequences":200,
+  "max_plasmid_records":400
+}

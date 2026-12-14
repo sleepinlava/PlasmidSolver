@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # Candidate selection with explicit positive, negative and unknown evidence.
-# Legacy consensus filenames are retained; the default is geNomad single_tool.
+# Legacy consensus filenames are retained; the four-tool default is tiered.
 # Unknown tools are not conflicts. Voting uses the configured active-tool denominator.
 # --expected-tools pins the configured tool set: a configured tool whose
 # predictions never arrived (e.g. its process failed) stays active with every
@@ -17,7 +17,7 @@ CLASS_COLUMNS <- c("classification", "prediction", "label", "class", "verdict")
 POSITIVE_LABELS <- c("plasmid", "1", "true", "yes", "positive", "plas")
 NEGATIVE_LABELS <- c("chromosome", "chromosomal", "0", "false", "no", "negative",
                      "non plasmid", "not plasmid")
-METHOD_CHOICES <- c("intersection", "majority_vote", "weighted_vote", "single_tool")
+METHOD_CHOICES <- c("tiered", "intersection", "majority_vote", "weighted_vote", "single_tool")
 DEFAULT_WEIGHTS <- "genomad:0.6,platon:0.15,plasme:0.15,plasx:0.1"
 # Fixed ensemble column order in the consensus table (plasmidEC-style); a
 # tool that did not run gets "NA" in its column.
@@ -95,7 +95,7 @@ count_char <- function(s, ch) {
 
 sniff_table <- function(path) {
   lines <- readLines(path, warn = FALSE)
-  text <- paste(lines, collapse = "\n")
+  text <- paste0(paste(lines, collapse = "\n"), "\n")
   if (!nzchar(trimws(text))) return(data.table())
   first <- lines[[1L]]
   delimiter <- if (count_char(first, ",") > count_char(first, "\t")) "," else "\t"
@@ -128,7 +128,33 @@ to_score <- function(x) {
   if (is.na(v)) 1.0 else v
 }
 
-empty_calls <- function() list(score = list(), is_plasmid = list(), raw_class = list())
+empty_calls <- function() {
+  list(id = character(), score = numeric(), is_plasmid = logical(),
+       raw_class = character(), evidence = character(), source_score = character())
+}
+
+tier_threshold <- function(text, flag) {
+  value <- suppressWarnings(as.numeric(text))
+  if (!is.finite(value) || value < 0 || value > 1)
+    die(sprintf("--%s requires a finite number in [0,1]", flag))
+  value
+}
+
+# Only PLASMe-only Transformer hits need a score. Never impute missing
+# evidence from a generic score or from the positive-list default of 1.
+tiered_calls <- function(count, m_positive, length_bp, evidence, raw_score, short, long) {
+  cutoff <- ifelse(length_bp < 1000L, short, long)
+  score <- suppressWarnings(as.numeric(raw_score))
+  eligible <- count == 1L & m_positive & evidence %in% "Transformer"
+  valid <- is.finite(score) & score >= 0 & score <= 1
+  tier <- rep("not_selected", length(count))
+  tier[count >= 3L] <- "A"
+  tier[count == 2L & m_positive] <- "B"
+  tier[eligible & valid & score >= cutoff] <- "C"
+  data.frame(candidate_tier = tier, plasme_evidence = evidence,
+             plasme_source_score = raw_score, tier_c_threshold = ifelse(eligible, cutoff, NA_real_),
+             stringsAsFactors = FALSE)
+}
 
 # PlasX emits every contig with a probability, not a positive-only collection.
 # Fixed upstream README recommends score > 0.5; equality is not positive.
@@ -138,19 +164,17 @@ parse_plasx <- function(path) {
     die(paste0("PlasX predictions require contig and score columns: ", path))
   ids <- trimws(dt$contig)
   check_unique_ids(ids, path, "PlasX prediction data")
-  out <- empty_calls()
-  for (i in seq_len(nrow(dt))) {
-    cid <- ids[i]
-    if (is.na(cid) || !nzchar(cid))
-      die(sprintf("Empty PlasX contig ID at %s:%d", path, i + 1L))
-    score <- suppressWarnings(as.numeric(dt$score[i]))
-    if (!is.finite(score) || score < 0 || score > 1)
-      die(sprintf("Invalid PlasX score %s at %s:%d: expected a finite probability in [0,1]",
-                  py_repr(dt$score[i]), path, i + 1L))
-    out$score[[cid]] <- score
-    out$is_plasmid[[cid]] <- score > 0.5
+  bad <- which(is.na(ids) | !nzchar(ids))
+  if (length(bad)) die(sprintf("Empty PlasX contig ID at %s:%d", path, bad[1L] + 1L))
+  score <- suppressWarnings(as.numeric(dt$score))
+  bad <- which(!is.finite(score) | score < 0 | score > 1)
+  if (length(bad)) {
+    i <- bad[1L]
+    die(sprintf("Invalid PlasX score %s at %s:%d: expected a finite probability in [0,1]",
+                py_repr(dt$score[i]), path, i + 1L))
   }
-  out
+  list(id = ids, score = score, is_plasmid = score > 0.5,
+       raw_class = ifelse(score > 0.5, "plasmid", "not_called_plasmid"))
 }
 
 check_unique_ids <- function(ids, path, kind) {
@@ -173,40 +197,41 @@ parse_generic_predictions <- function(path, tool_id) {
   if (is.null(id_col)) id_col <- fields[1L]
   score_col <- pick_column(fields, SCORE_COLUMNS)
   class_col <- pick_column(fields, CLASS_COLUMNS)
-  check_unique_ids(trimws(dt[[id_col]]), path, "prediction data")
-  for (i in seq_len(nrow(dt))) {
-    cid <- trimws(dt[[id_col]][i])
-    if (!nzchar(cid)) next
-    score <- if (!is.null(score_col)) to_score(dt[[score_col]][i]) else 1.0
-    if (!is.null(class_col)) {
-      is_plasmid <- parse_classification(dt[[class_col]][i], tool_id, path, i + 1L)
-    } else {
-      is_plasmid <- TRUE
+  ids <- trimws(dt[[id_col]])
+  check_unique_ids(ids, path, "prediction data")
+  keep <- which(!is.na(ids) & nzchar(ids))
+  out$id <- ids[keep]
+  out$score <- if (is.null(score_col)) rep(1, length(keep)) else
+    vapply(dt[[score_col]][keep], to_score, numeric(1), USE.NAMES = FALSE)
+  out$raw_class <- if (is.null(class_col)) rep("plasmid", length(keep)) else dt[[class_col]][keep]
+  out$is_plasmid <- vapply(keep, function(i) {
+    if (is.null(class_col)) TRUE else parse_classification(dt[[class_col]][i], tool_id, path, i + 1L)
+  }, logical(1))
+  if (tool_id == "plasme") {
+    field <- function(key) {
+      if (key %in% fields) trimws(dt[[key]][keep]) else rep(NA_character_, length(keep))
     }
-    out$score[[cid]] <- score
-    out$is_plasmid[[cid]] <- is_plasmid
-    out$raw_class[[cid]] <- if (!is.null(class_col)) as.character(dt[[class_col]][i]) else "plasmid"
+    out$evidence <- field("evidence")
+    out$source_score <- field("source_score")
+    if ("source_score" %in% fields)
+      out$score <- suppressWarnings(as.numeric(out$source_score))
   }
   out
 }
 
 parse_genomad <- function(path) {
   dt <- sniff_table(path)
-  out <- empty_calls()
-  if (nrow(dt) == 0L) return(out)
-  fields <- names(dt)
-  id_col <- pick_column(fields, "seq_name")
-  if (is.null(id_col)) id_col <- fields[1L]
-  score_col <- pick_column(fields, "plasmid_score")
-  check_unique_ids(trimws(dt[[id_col]]), path, "geNomad data")
-  for (i in seq_len(nrow(dt))) {
-    cid <- trimws(dt[[id_col]][i])
-    if (!nzchar(cid)) next
-    score <- if (!is.null(score_col)) to_score(dt[[score_col]][i]) else 1.0
-    out$score[[cid]] <- score
-    out$is_plasmid[[cid]] <- TRUE
-  }
-  out
+  if (nrow(dt) == 0L) return(empty_calls())
+  id_col <- pick_column(names(dt), "seq_name")
+  if (is.null(id_col)) id_col <- names(dt)[1L]
+  score_col <- pick_column(names(dt), "plasmid_score")
+  ids <- trimws(dt[[id_col]])
+  check_unique_ids(ids, path, "geNomad data")
+  keep <- which(!is.na(ids) & nzchar(ids))
+  scores <- if (is.null(score_col)) rep(1, length(keep)) else
+    vapply(dt[[score_col]][keep], to_score, numeric(1), USE.NAMES = FALSE)
+  list(id = ids[keep], score = scores, is_plasmid = rep(TRUE, length(keep)),
+       raw_class = rep("plasmid", length(keep)))
 }
 
 read_fasta_dss <- function(path) {
@@ -269,16 +294,15 @@ weight_of <- function(weights, tool) {
   if (is.null(w)) 1.0 else w
 }
 
-rows_to_df <- function(rows, header) {
-  if (length(rows) == 0L) {
-    df <- as.data.frame(matrix(character(0), nrow = 0L, ncol = length(header)),
-                        stringsAsFactors = FALSE)
-    names(df) <- header
-    return(df)
+# Join columns once per tool. Repeated named-list lookups over an entire
+# metagenome would make both parsing and voting quadratic in contig count.
+tool_names <- function(mask) {
+  result <- rep("", nrow(mask))
+  for (tool in colnames(mask)) {
+    use <- mask[, tool]
+    result[use] <- ifelse(nzchar(result[use]), paste0(result[use], ";", tool), tool)
   }
-  m <- do.call(rbind, rows)
-  colnames(m) <- header
-  as.data.frame(m, stringsAsFactors = FALSE)
+  result
 }
 
 write_tsv <- function(df, path) {
@@ -291,7 +315,9 @@ main <- function() {
     assembly = list(mode = "single", required = TRUE, default = NULL),
     genomad_summary = list(mode = "single", required = TRUE, default = NULL),
     extra = list(mode = "multi", append = TRUE, default = character(0)),
-    method = list(mode = "single", default = "single_tool"),
+    method = list(mode = "single", default = "tiered"),
+    tier_c_short = list(mode = "single", default = "0.975"),
+    tier_c_long = list(mode = "single", default = "0.997"),
     expected_tools = list(mode = "single", default = ""),
     weights = list(mode = "single", default = DEFAULT_WEIGHTS),
     sample_id = list(mode = "single", default = ""),
@@ -310,16 +336,13 @@ main <- function() {
                 py_repr(method), paste(sprintf("'%s'", METHOD_CHOICES), collapse = ", ")))
   }
 
+  short <- tier_threshold(args$tier_c_short, "tier-c-short")
+  long <- tier_threshold(args$tier_c_long, "tier-c-long")
   dss <- read_fasta_dss(args$assembly)
   ids <- fasta_ids(dss)
   widths <- width(dss)
   gc_counts <- as.numeric(letterFrequency(dss, "GC")[, "G|C"])
   gcs <- ifelse(widths == 0L, 0.0, gc_counts / widths)
-  contig_info <- list()
-  for (i in seq_along(ids)) {
-    contig_info[[ids[i]]] <- list(length = widths[i], gc = gcs[i])
-  }
-
   calls <- list()
   calls[["genomad"]] <- parse_genomad(args$genomad_summary)
   sources <- list(genomad = args$genomad_summary)
@@ -355,7 +378,7 @@ main <- function() {
   }
 
   for (tool in names(calls)) {
-    unresolved <- setdiff(names(calls[[tool]]$score), ids)
+    unresolved <- setdiff(calls[[tool]]$id, ids)
     if (length(unresolved) > 0L)
       die(sprintf("Unresolved prediction ID '%s' from %s at %s: not found in assembly sequences",
                   unresolved[1L], tool, sources[[tool]]))
@@ -367,88 +390,66 @@ main <- function() {
   if (method == "weighted_vote" && (!is.finite(total_weight) || total_weight <= 0))
     die(sprintf("Invalid consensus weights: active total must be finite and positive for weighted_vote (active: %s; specification: %s)",
                 paste(active, collapse = ","), py_repr(args$weights)))
-  all_contigs <- unique(unlist(lapply(calls, function(c) names(c$score)), use.names = FALSE))
-  # The graph-node caller separately verifies the complete geNomad assessment
-  # domain. Apply the same voting rule to every input node in that branch.
-  if (args$include_all_contigs == "true") all_contigs <- ids
-  if (is.null(all_contigs)) all_contigs <- character(0)
-  all_contigs <- sort(all_contigs, method = "radix")
-
-  fmt_gc <- function(info) if (is.null(info)) "" else sprintf("%.4f", info$gc)
-  fmt_len <- function(info) if (is.null(info)) "" else as.character(info$length)
-
-  pred_rows <- list()
-  for (tool in active) {
-    sc <- calls[[tool]]$score
-    sc_ids <- names(sc)
-    if (is.null(sc_ids)) sc_ids <- character(0)
-    for (cid in sort(sc_ids, method = "radix")) {
-      info <- contig_info[[cid]]
-      pred_rows[[length(pred_rows) + 1L]] <- c(
-        cid, args$sample_id, tool,
-        sprintf(if (tool == "plasx") "%.17g" else "%.4g", sc[[cid]]),
-        if (isTRUE(calls[[tool]]$is_plasmid[[cid]])) "plasmid" else "not_called_plasmid",
-        fmt_len(info), fmt_gc(info),
-        if (!is.null(calls[[tool]]$raw_class[[cid]])) calls[[tool]]$raw_class[[cid]] else if (isTRUE(calls[[tool]]$is_plasmid[[cid]])) "plasmid" else "not_called_plasmid"
-      )
-    }
-  }
-  pred_df <- rows_to_df(pred_rows, c("contig_id", "sample_id", "tool_id", "plasmid_score",
-                                     "classification", "length", "gc_content", "source_classification"))
-  write_tsv(pred_df, args$out_predictions)
-
-  n_active <- length(active)
   requested_method <- method
+  n_active <- length(active)
+  if (method == "tiered" && n_active < length(ENSEMBLE_TOOLS)) method <- "majority_vote"
   if (n_active == 1L) method <- "single_tool"
-  tool_state <- function(tool, cid) {
-    if (!tool %in% active) return("not_evaluated")
-    pm <- calls[[tool]]$is_plasmid
-    if (!cid %in% names(pm)) return("unknown")
-    if (isTRUE(pm[[cid]])) "plasmid" else "not_called_plasmid"
+  all_contigs <- unique(unlist(lapply(calls, function(x) x$id), use.names = FALSE))
+  if (args$include_all_contigs == "true" || method == "tiered") all_contigs <- ids
+  all_contigs <- sort(as.character(all_contigs), method = "radix")
+  n <- length(all_contigs)
+  idx <- match(all_contigs, ids)
+  state <- matrix("not_evaluated", n, length(ENSEMBLE_TOOLS), dimnames = list(NULL, ENSEMBLE_TOOLS))
+  predictions <- list()
+  for (tool in active) {
+    x <- calls[[tool]]
+    ord <- order(x$id, method = "radix")
+    cid <- x$id[ord]
+    loc <- match(cid, ids)
+    classification <- ifelse(x$is_plasmid[ord], "plasmid", "not_called_plasmid")
+    state[, tool] <- "unknown"
+    state[match(cid, all_contigs), tool] <- classification
+    score <- sprintf(if (tool %in% c("plasx", "plasme")) "%.17g" else "%.4g", x$score[ord])
+    predictions[[tool]] <- data.frame(contig_id = cid, sample_id = rep(args$sample_id, length(cid)),
+               tool_id = rep(tool, length(cid)), plasmid_score = score,
+               classification = classification, length = widths[loc],
+               gc_content = sprintf("%.4f", gcs[loc]), source_classification = x$raw_class[ord],
+               stringsAsFactors = FALSE)
   }
-
-  cons_rows <- list()
-  n_plasmid <- 0L
-  for (cid in all_contigs) {
-    supporting <- character(0)
-    conflicting <- character(0)
-    for (t in active) {
-      pm <- calls[[t]]$is_plasmid
-      if (cid %in% names(pm)) {
-        if (isTRUE(pm[[cid]])) supporting <- c(supporting, t) else conflicting <- c(conflicting, t)
-      }
-    }
-    if (method == "intersection") {
-      call <- length(supporting) == n_active
-    } else if (method == "majority_vote") {
-      call <- length(supporting) > n_active / 2
-    } else if (method == "single_tool") {
-      pm <- calls[["genomad"]]$is_plasmid
-      call <- cid %in% names(pm) && isTRUE(pm[[cid]])
-    } else {
-      w <- sum(vapply(supporting, function(t) weight_of(weights, t), numeric(1)))
-      call <- if (total_weight > 0) (w / total_weight) >= 0.5 else FALSE
-    }
-    if (call) n_plasmid <- n_plasmid + 1L
-    info <- contig_info[[cid]]
-    ensemble <- vapply(ENSEMBLE_TOOLS, function(t) tool_state(t, cid), character(1))
-    evidence_status <- if (length(supporting) && length(conflicting)) "tool_disagreement" else if (length(supporting) > 1L) "multiple_tool_support" else if (length(supporting) == 1L) "single_tool_support" else "insufficient_support"
-    cons_rows[[length(cons_rows) + 1L]] <- c(
-      cid, args$sample_id,
-      if (call) "plasmid" else "not_selected",
-      paste(supporting, collapse = ";"),
-      paste(conflicting, collapse = ";"),
-      method,
-      fmt_len(info), fmt_gc(info),
-      as.character(length(supporting)),
-      if (length(supporting) > n_active / 2) "plasmid" else "not_selected",
-      ensemble, requested_method, paste(active, collapse = ";"), evidence_status,
-      paste(active[vapply(active, function(t) tool_state(t, cid) == "unknown", logical(1))], collapse = ";")
-    )
+  votes <- state[, active, drop = FALSE]
+  positive <- votes == "plasmid"
+  negative <- votes == "not_called_plasmid"
+  count <- rowSums(positive)
+  majority <- count > n_active / 2
+  if (method == "tiered") {
+    m <- calls$plasme
+    im <- match(all_contigs, m$id)
+    tiers <- tiered_calls(count, positive[, "plasme"], widths[idx], m$evidence[im],
+                          m$source_score[im], short, long)
+    call <- tiers$candidate_tier != "not_selected"
+  } else if (method == "weighted_vote") {
+    tool_weights <- vapply(active, function(t) weight_of(weights, t), numeric(1))
+    call <- rowSums(sweep(positive, 2L, tool_weights, "*")) / total_weight >= 0.5
+  } else {
+    call <- switch(method, intersection = count == n_active, majority_vote = majority,
+                   single_tool = positive[, "genomad"])
   }
-  cons_df <- rows_to_df(cons_rows, c("contig_id", "sample_id", "plasmid_call", "supporting_tools",
-                                     "conflicting_tools", "consensus_method", "length", "gc_content",
-                                     "plasmid_count", "combined_prediction", ENSEMBLE_TOOLS, "requested_method", "active_tools", "evidence_status", "unknown_tools"))
+  decision <- function(x) ifelse(x, "plasmid", "not_selected")
+  evidence <- ifelse(count > 0 & rowSums(negative) > 0, "tool_disagreement",
+                     ifelse(count > 1, "multiple_tool_support",
+                            ifelse(count == 1, "single_tool_support", "insufficient_support")))
+  cons_df <- data.frame(
+    contig_id = all_contigs, sample_id = rep(args$sample_id, n),
+    plasmid_call = decision(call), supporting_tools = tool_names(positive),
+    conflicting_tools = tool_names(negative), consensus_method = rep(method, n),
+    length = widths[idx], gc_content = sprintf("%.4f", gcs[idx]), plasmid_count = count,
+    combined_prediction = decision(if (method == "tiered") call else majority),
+    state, requested_method = rep(requested_method, n),
+    active_tools = rep(paste(active, collapse = ";"), n), evidence_status = evidence,
+    unknown_tools = tool_names(votes == "unknown"), stringsAsFactors = FALSE)
+  if (method == "tiered") cons_df <- cbind(cons_df, tiers)
+  n_plasmid <- sum(call)
+  write_tsv(do.call(rbind, predictions), args$out_predictions)
   write_tsv(cons_df, args$out_consensus)
 
   keep <- unique(cons_df$contig_id[cons_df$plasmid_call == "plasmid"])

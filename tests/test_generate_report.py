@@ -62,6 +62,18 @@ class GenerateReportTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads((self.output / "report_data.json").read_text())
 
+    def test_tiers_are_reported_and_checked_against_calls(self):
+        self.sample("S", 3, 0, "plasme")
+        path = Path(self.records[1]["files"][0])
+        lines = path.read_text().splitlines()
+        path.write_text("".join(f"{row}\t{tier}\n" for row, tier in
+                                zip(lines, ["candidate_tier", "A", "B", "C"])))
+        data = self.run_report()
+        self.assertEqual(data["candidate_tiers"], [{"sample_id": "S", "A": 1, "B": 1, "C": 1}])
+        self.assertIn("| S | 1 | 1 | 1 |", (self.output / "report.md").read_text())
+        path.write_text(path.read_text().replace("\tC\n", "\tnot_selected\n"))
+        self.assertIn("candidate tier and plasmid call disagree", self.invoke().stderr)
+
     def test_suffix_tokens_in_sample_names_keep_independent_summaries(self):
         expected = {
             "S": (1, 1, "genomad"),
@@ -206,10 +218,18 @@ class GenerateReportTests(unittest.TestCase):
 
     def test_missing_command_and_incomplete_probe_are_not_silently_omitted(self):
         command, record = self.command_record()
+        content = command.read_bytes()
         command.unlink()
         self.assert_rejected('Missing declared task command file')
-        record['runtime_probe']['stdout'] = ''
+        command.write_bytes(content)
+        del record['runtime_probe']['stdout']
         self.assert_rejected('Invalid runtime command identity/probe')
+
+    def test_empty_probe_stdout_is_preserved_when_present(self):
+        _, record = self.command_record()
+        record['runtime_probe']['stdout'] = ''
+        data = self.run_report()
+        self.assertEqual(data['runtime_commands'][0]['runtime_probe']['stdout'], '')
 
     def test_duplicate_runtime_command_identity_is_rejected(self):
         self.command_record()

@@ -63,6 +63,7 @@ def reportSamples(channel, kind, producer) {
 def reportSettings(params) {
     def keys = ['platform', 'project_name', 'short_read_assembler', 'hybrid_assembler',
                 'consensus_method', 'consensus_weights', 'plasmid_detection_tools',
+                'tier_c_short', 'tier_c_long',
                 'plasmid_binning_tools', 'typing_tools', 'typing_optional_tools',
                 'annotation_tools', 'annotation_optional_tools', 'host_prediction_tools',
                 'mag_tools', 'comparative_tools', 'comparative_optional_tools',

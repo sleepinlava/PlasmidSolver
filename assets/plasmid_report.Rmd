@@ -29,6 +29,16 @@ knitr::kable(data$samples,
              row.names = FALSE)
 ```
 
+```{r tiers, results='asis'}
+if (!is.null(data$candidate_tiers)) {
+  cat("\n### Candidate tiers\n\n",
+      "A requires at least three votes. B requires two including PLASMe. ",
+      "C contains PLASMe-only Transformer candidates passing the length-specific cutoff. ",
+      "All three tiers enter the candidate FASTA.\n\n", sep = "")
+  print(knitr::kable(data$candidate_tiers, row.names = FALSE))
+}
+```
+
 ## Analysis sections
 
 ```{r sections}

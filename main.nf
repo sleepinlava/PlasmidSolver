@@ -87,8 +87,8 @@ def col(header, name) {
 
 def metaOf(header, row) {
     def meta = [id: row[col(header, 'sample_id')]]
-    def groupIdx = col(header, 'group')
-    meta.group = groupIdx >= 0 ? (row[groupIdx] ?: '') : ''
+    // group 不放进 meta：它只服务于跨样本统计（CROSS_SAMPLE 直接读 samplesheet 文件），
+    // 放进 per-sample meta 会污染任务哈希，导致换分组重跑时 per-sample 缓存全部失效。
     def hrIdx = col(header, 'host_reference')
     def hr = (hrIdx >= 0 && row[hrIdx]) ? row[hrIdx].trim() : null
     meta.host_reference = hr ?: params.host_reference

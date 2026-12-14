@@ -72,14 +72,26 @@ def prepare(specification, output):
         assembly = Path(row['assembly']).resolve()
         source = assembly / 'contigs.fasta' if assembler == 'metaspades' else assembly
         records = fasta(source)
+        renamed = {}
+        if assembler == 'megahit':
+            # PlasMAAG's process_blastout.py derives MEGAHIT contig lengths from a
+            # "_len=" header token; bare first-token IDs would crash it with IndexError.
+            renamed_records = {}
+            for name, sequence in records.items():
+                canonical = name if '_len=' in name else name + '_len=' + str(len(sequence))
+                if canonical in renamed_records:
+                    raise ValueError('MEGAHIT contig rename collision: ' + canonical)
+                renamed_records[canonical] = sequence
+                renamed[canonical] = name
+            records = renamed_records
         if assembler == 'metaspades':
             for name in ['contigs.paths', 'assembly_graph_after_simplification.gfa']:
                 if not (assembly / name).is_file() or not (assembly / name).stat().st_size:
                     raise ValueError('PlasMAAG SPAdes bundle missing: ' + name)
-        plan.append((index, row['meta'], pair, assembly, source, records))
+        plan.append((index, row['meta'], pair, assembly, source, records, renamed))
     output.mkdir(parents=True, exist_ok=False)
     mapping = []; manifest_rows = []
-    for index, meta, pair, assembly, source, records in plan:
+    for index, meta, pair, assembly, source, records, renamed in plan:
         folder = output / ('sample_' + str(index)); folder.mkdir()
         reads = []
         for number, original in enumerate(pair, 1):
@@ -94,7 +106,8 @@ def prepare(specification, output):
         manifest_rows.append(reads + [str(folder if assembler == 'metaspades' else canonical)])
         mapping.append(dict(index=index, tool_contig_prefix=f'S{index}C', meta=meta,
                             assembly=str(canonical), original_assembly=str(source), original_sha256=sha(source),
-                            canonical_sha256=sha(canonical), contigs=len(records), nucleotides=sum(map(len, records.values()))))
+                            canonical_sha256=sha(canonical), contigs=len(records), nucleotides=sum(map(len, records.values())),
+                            renamed=renamed))
     with (output / 'reads-and-assembly.tsv').open('w') as stream:
         writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
         writer.writerow(['read1', 'read2', 'assembly_dir' if assembler == 'metaspades' else 'contigs'])
@@ -121,17 +134,18 @@ def validate(sample_map, native_results, output):
     reference = {}; origin = {}; original_meta = {}
     for sample in state['samples']:
         prefix = sample['tool_contig_prefix']; original_meta[prefix] = sample['meta']
+        renamed = sample.get('renamed', {})
         if sha(sample['assembly']) != sample['canonical_sha256']:
             raise ValueError('Prepared cohort assembly changed')
         for name, sequence in fasta(sample['assembly']).items():
-            reference[prefix + name] = sequence; origin[prefix + name] = (prefix, name)
+            reference[prefix + name] = sequence; origin[prefix + name] = (prefix, renamed.get(name, name))
     groups_by_class = {}; observed_all = set()
     for category, minimum in [('candidate_plasmids', 1), ('candidate_genomes', 200000), ('candidate_virus', 1)]:
         rows = table(native_results / (category + '.tsv'), ['clustername', 'contigname'])
         groups = defaultdict(dict); seen = set()
         for row in rows:
             cluster, name = row['clustername'], row['contigname']
-            if not re.fullmatch(r'[A-Za-z0-9_.-]+', cluster) or name not in reference or name in seen or name in observed_all:
+            if not re.fullmatch(r'[A-Za-z0-9_.=-]+', cluster) or name not in reference or name in seen or name in observed_all:
                 raise ValueError('Unknown/duplicate/mixed-class native PlasMAAG membership')
             seen.add(name); groups[cluster][name] = reference[name]
         observed_all.update(seen)

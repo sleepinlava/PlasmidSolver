@@ -1,0 +1,121 @@
+role	assembly	species	strain	assembly_name	biosample	project	plasmids_verified	project_sequences	source
+original	GCF_902387255.1	Akkermansia muciniphila		UHGG_MGYG-HGUT-02454	SAMEA5851959	PRJEB33885	0		https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/902/387/255/GCF_902387255.1_UHGG_MGYG-HGUT-02454/GCF_902387255.1_UHGG_MGYG-HGUT-02454_genomic.fna.gz
+original	GCF_951792925.1	Faecalibacterium prausnitzii		DSM32379	SAMEA113538613	PRJEB62463	0		https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/951/792/925/GCF_951792925.1_DSM32379/GCF_951792925.1_DSM32379_genomic.fna.gz
+original	GCF_000203195.1	Streptococcus gallolyticus	ATCC BAA-2069	ASM20319v1	SAMEA2272408	PRJEA63179	1		https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/203/195/GCF_000203195.1_ASM20319v1/GCF_000203195.1_ASM20319v1_genomic.fna.gz
+original	GCF_988238375.1	Mediterraneibacter gnavus	RSZYD15080740_A	RSZYD15080740_A	SAMEA123410157	PRJEB124963	1		https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/988/238/375/GCF_988238375.1_RSZYD15080740_A/GCF_988238375.1_RSZYD15080740_A_genomic.fna.gz
+original	GCF_036419255.1	Agathobacter rectalis	DFI.5.28	ASM3641925v1	SAMN22167620	PRJNA1066865	1		https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/036/419/255/GCF_036419255.1_ASM3641925v1/GCF_036419255.1_ASM3641925v1_genomic.fna.gz
+original	GCF_000014485.1	Streptococcus thermophilus	LMD-9	ASM1448v1	SAMN02598313	PRJNA13773	2		https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/014/485/GCF_000014485.1_ASM1448v1/GCF_000014485.1_ASM1448v1_genomic.fna.gz
+original	GCF_988232065.1	Bacteroides fragilis	AM115-33	AM115-33	SAMEA123409600	PRJEB124963	4		https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/988/232/065/GCF_988232065.1_AM115-33/GCF_988232065.1_AM115-33_genomic.fna.gz
+original	GCF_057457685.1	Bifidobacterium longum	HME4	ASM5745768v1	SAMN42273056	PRJNA1131179	4		https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/057/457/685/GCF_057457685.1_ASM5745768v1/GCF_057457685.1_ASM5745768v1_genomic.fna.gz
+original	GCF_052386135.1	Lactobacillus gasseri	CYLB2815	ASM5238613v1	SAMN50765112	PRJNA1310053	5		https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/052/386/135/GCF_052386135.1_ASM5238613v1/GCF_052386135.1_ASM5238613v1_genomic.fna.gz
+original	GCF_988235315.1	Bacteroides thetaiotaomicron	AM119-110-WCA	AM119-110-WCA	SAMEA123409669	PRJEB124963	6		https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/988/235/315/GCF_988235315.1_AM119-110-WCA/GCF_988235315.1_AM119-110-WCA_genomic.fna.gz
+original	GCF_001880185.2	Lactiplantibacillus plantarum	MF1298	ASM188018v2	SAMN04251328	PRJNA301506	14		https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/001/880/185/GCF_001880185.2_ASM188018v2/GCF_001880185.2_ASM188018v2_genomic.fna.gz
+original	GCF_043552395.1	Lactococcus lactis	EIP13A	ASM4355239v1	SAMN22601328	PRJNA775016	10		https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/043/552/395/GCF_043552395.1_ASM4355239v1/GCF_043552395.1_ASM4355239v1_genomic.fna.gz
+primary	GCA_988228295.1	Weissella confusa	AF116-34		SAMEA123409222	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988228295.1/
+primary	GCA_988228315.1	Pediococcus pentosaceus	AF116-58		SAMEA123409242	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988228315.1/
+primary	GCA_988228555.1	Weissella cibaria	AF116-70		SAMEA123409253	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988228555.1/
+primary	GCA_988230655.1	Phocaeicola vulgatus	AF118-45-BHI		SAMEA123409411	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988230655.1/
+primary	GCA_988232155.1	Parabacteroides distasonis	AF120-95-WCA		SAMEA123409533	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988232155.1/
+primary	GCA_988232225.1	Bacteroides uniformis	AF120-9-104		SAMEA123409526	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988232225.1/
+primary	GCA_988233455.1	Alitiscatomonas aceti	AM119-105-WCA-bold		SAMEA123409663	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233455.1/
+primary	GCA_988233705.1	Lactiplantibacillus plantarum	CNGBqF3MHA05001		SAMEA123409805	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233705.1/
+primary	GCA_988234195.1	Bacteroides hominis	CNGBlF3MHA04003		SAMEA123409778	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988234195.1/
+primary	GCA_988234375.1	Lactococcus formosensis	BF3HH17003		SAMEA123409768	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988234375.1/
+primary	GCA_988235495.1	Leuconostoc mesenteroides	JF3HA18004		SAMEA123409895	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988235495.1/
+primary	GCA_988236585.1	Lacticaseibacillus paracasei	LAC-D-82		SAMEA123409972	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988236585.1/
+primary	GCA_988229055.1	Bacteroides thetaiotaomicron	AF117-8-104		SAMEA123409357	PRJEB124963		4	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988229055.1/
+primary	GCA_988229435.1	Lactococcus lactis	AF117-82-BHI		SAMEA123409360	PRJEB124963		6	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988229435.1/
+primary	GCA_988230485.1	Blautia celeris	AF118-54-BHI		SAMEA123409414	PRJEB124963		4	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988230485.1/
+primary	GCA_988231125.1	Bacteroides ovatus	AF120-45-BHI		SAMEA123409483	PRJEB124963		4	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988231125.1/
+primary	GCA_988232295.1	Bacteroides caccae	AM115-4		SAMEA123409606	PRJEB124963		4	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988232295.1/
+primary	GCA_988232505.1	Bacteroides xylanisolvens	AM115-31		SAMEA123409598	PRJEB124963		6	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988232505.1/
+primary	GCA_988233195.1	Bifidobacterium pseudocatenulatum	AM115-42		SAMEA123409607	PRJEB124963		6	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233195.1/
+primary	GCA_988233615.1	Lactiplantibacillus pentosus	HF3HH25001		SAMEA123409830	PRJEB124963		4	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233615.1/
+primary	GCA_988237675.1	Dorea amylophila	RSZYD15080634_A		SAMEA123410118	PRJEB124963		4	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988237675.1/
+primary	GCA_988237825.1	Faecalimonas nexilis	RSZYD15080663_A		SAMEA123410127	PRJEB124963		4	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988237825.1/
+primary	GCA_988238145.1	Dorea formicigenerans	RSZYD15081301_A		SAMEA123410200	PRJEB124963		4	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988238145.1/
+primary	GCA_988238815.1	Parabacteroides goldsteinii	RSZYD15081343_A		SAMEA123410211	PRJEB124963		6	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988238815.1/
+primary	GCA_988239735.1	Lactobacillus gasseri	TF08-1		SAMEA123410327	PRJEB124963		4	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988239735.1/
+primary	GCA_988228925.1	Dysosmobacter segnis	AF116-5		SAMEA123409234	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988228925.1/
+primary	GCA_988232025.1	Anaerostipes amylophilus	AM114-1B		SAMEA123409560	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988232025.1/
+primary	GCA_988232485.1	Ligilactobacillus salivarius	AF59-11pH5		SAMEA123409552	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988232485.1/
+primary	GCA_988233395.1	Bacteroides zhangwenhongii	AM119-107-WCA		SAMEA123409665	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233395.1/
+primary	GCA_988233675.1	Levilactobacillus brevis	LAC-A-94		SAMEA123409907	PRJEB124963		7	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233675.1/
+primary	GCA_988233745.1	Bifidobacterium animalis	GF3HA24003		SAMEA123409818	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233745.1/
+primary	GCA_988235775.1	Ligilactobacillus agilis	GF3HA21006		SAMEA123409816	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988235775.1/
+primary	GCA_988235945.1	Limosilactobacillus mucosae	LAC-C-7		SAMEA123409928	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988235945.1/
+primary	GCA_988236415.1	Leuconostoc lactis	LAC-E-25		SAMEA123409981	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988236415.1/
+primary	GCA_988236715.1	Bacteroides propionicigenes	OM08-17BH		SAMEA123410038	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988236715.1/
+primary	GCA_988237155.1	Segatella copri	RSZYD15080411_A		SAMEA123410064	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988237155.1/
+primary	GCA_988237925.1	Eubacterium ramulus	RSZYD15080511_A		SAMEA123410098	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988237925.1/
+primary	GCA_988239335.1	Bifidobacterium breve	RSZYD15081391_A		SAMEA123410222	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988239335.1/
+primary	GCA_988239875.1	Agathobaculum hominis	RSZYD15090766_A		SAMEA123410288	PRJEB124963		3	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988239875.1/
+primary	GCA_988228575.1	Parabacteroides merdae	AF117-128-WCA		SAMEA123409289	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988228575.1/
+primary	GCA_988229245.1	Bacteroides stercoris	AF117-7-104		SAMEA123409347	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988229245.1/
+primary	GCA_988229285.1	Bacteroides faecis	AF117-49-BHI		SAMEA123409326	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988229285.1/
+primary	GCA_988230345.1	Bacteroides eggerthii	AF120-1-104		SAMEA123409430	PRJEB124963		8	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988230345.1/
+primary	GCA_988231135.1	Bifidobacterium longum	AF120-18-104		SAMEA123409459	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988231135.1/
+primary	GCA_988231235.1	Bacteroides nordii	AF120-3-104		SAMEA123409472	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988231235.1/
+primary	GCA_988232365.1	Limosilactobacillus fermentum	AF15-40LB		SAMEA123409538	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988232365.1/
+primary	GCA_988234105.1	Roseburia faecis	JF-4C-18		SAMEA123409886	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988234105.1/
+primary	GCA_988234515.1	Ligilactobacillus ruminis	JF-2C-1		SAMEA123409858	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988234515.1/
+primary	GCA_988234615.1	Lactobacillus acidophilus	IF3HH18002		SAMEA123409838	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988234615.1/
+primary	GCA_988235535.1	Blautia difficilis	CNGBmF3MHA02008B		SAMEA123409783	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988235535.1/
+primary	GCA_988235565.1	Catenibacterium mitsuokai	HF3HA24004B		SAMEA123409825	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988235565.1/
+primary	GCA_988235725.1	Phocaeicola plebeius	IF3HA05007		SAMEA123409833	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988235725.1/
+primary	GCA_988236315.1	Limosilactobacillus oris	LAC-E-11		SAMEA123409980	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988236315.1/
+primary	GCA_988237295.1	Blautia obeum	RSZYD15080393_A		SAMEA123410058	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988237295.1/
+primary	GCA_988237525.1	Bifidobacterium bifidum	RSZYD15080512_A		SAMEA123410099	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988237525.1/
+primary	GCA_988237695.1	Phocaeicola coprocola	RSZYD15080652_A-bold		SAMEA123410124	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988237695.1/
+primary	GCA_988238285.1	Mediterraneibacter torques	RSZYD15080716_A		SAMEA123410147	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988238285.1/
+primary	GCA_988238325.1	Collinsella aerofaciens	RSZYD15080744_A		SAMEA123410160	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988238325.1/
+primary	GCA_988238665.1	Phocaeicola dorei	RSZYD15081256_A		SAMEA123410176	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988238665.1/
+primary	GCA_988239625.1	Blautia wexlerae	RSZYD15090772_A		SAMEA123410290	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988239625.1/
+primary	GCA_988239725.1	Dorea longicatena	RSZYD15090748_A-bold		SAMEA123410281	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988239725.1/
+primary	GCA_988239855.1	Anaerostipes hadrus	RSZYD15090745_A		SAMEA123410280	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988239855.1/
+primary	GCA_988239995.1	Collinsella tanakaei	TF08-14		SAMEA123410328	PRJEB124963		2	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988239995.1/
+primary	GCA_988227835.1	Bifidobacterium adolescentis	AF106-39		SAMEA123409186	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988227835.1/
+primary	GCA_988228095.1	Agathobacter rectalis	AF116-39		SAMEA123409224	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988228095.1/
+primary	GCA_988228745.1	Barnesiella intestinihominis	AF117-105-WCA		SAMEA123409264	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988228745.1/
+primary	GCA_988231665.1	Alistipes indistinctus	AF17-14		SAMEA123409539	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988231665.1/
+primary	GCA_988231695.1	Mediterraneibacter gnavus	AF19-16AC		SAMEA123409541	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988231695.1/
+primary	GCA_988231795.1	Hoskinsella hominis	AM114-28		SAMEA123409563	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988231795.1/
+primary	GCA_988231805.1	Parabacteroides acidifaciens	AF17-28		SAMEA123409540	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988231805.1/
+primary	GCA_988231815.1	Christensenella intestinihominis	AF73-05CM02		SAMEA123409554	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988231815.1/
+primary	GCA_988231885.1	Veillonella hominis	AF36-20BH		SAMEA123409551	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988231885.1/
+primary	GCA_988232265.1	Lactobacillus johnsonii	AF82-03b14		SAMEA123409555	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988232265.1/
+primary	GCA_988232515.1	Blautia fusiformis	AF20-12LB		SAMEA123409544	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988232515.1/
+primary	GCA_988233245.1	Blautia faecis	AM115-26		SAMEA123409596	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233245.1/
+primary	GCA_988233435.1	Anaerostipes caccae	AM119-1-104		SAMEA123409659	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233435.1/
+primary	GCA_988233645.1	Ruminococcoides intestinihominis	CNGBjF3MHA02012		SAMEA123409772	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233645.1/
+primary	GCA_988233775.1	Odoribacter splanchnicus	JF-1-6		SAMEA123409848	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233775.1/
+primary	GCA_988233875.1	Holdemanella biformis	GF3HA17005B		SAMEA123409812	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233875.1/
+primary	GCA_988233915.1	Phocaeicola massiliensis	IF3HA05005		SAMEA123409832	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233915.1/
+primary	GCA_988233935.1	Eubacterium ventriosum	JF-4C-27		SAMEA123409887	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988233935.1/
+primary	GCA_988234085.1	Agathobaculum ammoniilyticum	CNGBjF3MHA04001		SAMEA123409773	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988234085.1/
+primary	GCA_988234185.1	Mediterraneibacter faecis	BF3HA19002B		SAMEA123409763	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988234185.1/
+primary	GCA_988234325.1	Ruminococcus intestinalis	HF3HA18006		SAMEA123409823	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988234325.1/
+primary	GCA_988234735.1	Bacteroides cellulosilyticus	AM119-79-WCA		SAMEA123409731	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988234735.1/
+primary	GCA_988234915.1	Amedibacterium intestinale	AM18-26		SAMEA123409747	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988234915.1/
+primary	GCA_988235215.1	Acidaminococcus intestini	JF-1C-12		SAMEA123409853	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988235215.1/
+primary	GCA_988235255.1	Coprococcus aceti	CNGBoF3MHA02008B		SAMEA123409793	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988235255.1/
+primary	GCA_988235335.1	Faecalibacillus intestinalis	CNGBmF3MHA03003B		SAMEA123409785	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988235335.1/
+primary	GCA_988235555.1	Blautia intestinalis	CNGBoF3MHA02010B		SAMEA123409794	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988235555.1/
+primary	GCA_988235715.1	Ruminococcus hominis	CNGBnF3MHA04003		SAMEA123409791	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988235715.1/
+primary	GCA_988236055.1	Pediococcus acidilactici	LAC-C-70		SAMEA123409929	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988236055.1/
+primary	GCA_988236735.1	Sellimonas catena	OM05-10BH		SAMEA123410035	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988236735.1/
+primary	GCA_988236755.1	Lacticaseibacillus rhamnosus	OF44-15pH10T		SAMEA123410032	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988236755.1/
+primary	GCA_988237355.1	Blautia intestinihominis	RSZYD15080412_A		SAMEA123410065	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988237355.1/
+primary	GCA_988237475.1	Fusicatenibacter saccharivorans	RSZYD15080632_A		SAMEA123410117	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988237475.1/
+primary	GCA_988237605.1	Wujia chipingensis	RSZYD15080508_A		SAMEA123410097	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988237605.1/
+primary	GCA_988238595.1	Collinsella intestinalis	RSZYD15080685_A		SAMEA123410136	PRJEB124963		1	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988238595.1/
+primary	GCA_988228335.1	Pediococcus pentosaceus	AF116-65		SAMEA123409248	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988228335.1/
+primary	GCA_988228345.1	Pediococcus pentosaceus	AF116-64		SAMEA123409247	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988228345.1/
+primary	GCA_988228455.1	Pediococcus pentosaceus	AF116-66		SAMEA123409249	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988228455.1/
+primary	GCA_988228525.1	Weissella confusa	AF116-62		SAMEA123409246	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988228525.1/
+primary	GCA_988234765.1	Lactiplantibacillus plantarum	CNGBlF3MHA05004		SAMEA123409779	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988234765.1/
+primary	GCA_988237715.1	Bacteroides uniformis	RSZYD15080662_A		SAMEA123410126	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988237715.1/
+primary	GCA_988238365.1	Phocaeicola vulgatus	RSZYD15081272_A		SAMEA123410188	PRJEB124963		5	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988238365.1/
+primary	GCA_988227785.1	Phocaeicola vulgatus	AF106-25B		SAMEA123409184	PRJEB124963		4	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988227785.1/
+primary	GCA_988228445.1	Weissella confusa	AF116-69		SAMEA123409251	PRJEB124963		4	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988228445.1/
+primary	GCA_988231055.1	Parabacteroides distasonis	AF120-21-104-bold		SAMEA123409463	PRJEB124963		4	https://www.ncbi.nlm.nih.gov/datasets/genome/GCA_988231055.1/

@@ -52,8 +52,8 @@ mode uses short reads only. The `assembly` mode skips read quality control,
 coverage, abundance, MAG analysis, host association, and cross-sample abundance
 statistics.
 
-geNomad, PLASMe, PlasX, and Platon are enabled by default, with strict majority
-voting (at least three positive votes out of four). Consensus scores,
+geNomad, PLASMe, PlasX, and Platon are enabled by default with three-tier
+candidate selection. Tier labels,
 circular candidates, and host associations provide candidate evidence.
 Shared-reference quantification represents sequence-feature abundance; the
 MMseqs2 comparison catalogue is separate from the quantification reference.
@@ -179,7 +179,8 @@ geNomad is mandatory.
 |---|---|
 | Change assembler | `--short_read_assembler metaspades`; hybrid mode also supports `--hybrid_assembler hybridspades` |
 | Select plasmid detectors | All four are enabled by default. `--plasmid_detection_tools 'genomad,platon'` explicitly selects a two-tool subset, whose strict majority requires both votes |
-| Choose a consensus strategy | `--consensus_method majority_vote` (default); alternatives are `intersection`, `single_tool`, and `weighted_vote` |
+| Choose a consensus strategy | `--consensus_method tiered` (default), `majority_vote`, `intersection`, `single_tool`, or `weighted_vote` |
+| Adjust tier C | `--tier_c_short 0.975 --tier_c_long 0.997` (inclusive thresholds in [0, 1]) |
 | Enable plasmid binning | `--plasmid_binning_tools` accepts `plasmaag`, `gplas2`, `mob_recon`, or `recycler`; disabled by default |
 | Enable MAG analysis | For example, `--mag_tools 'metabat2,checkm2,gtdbtk'`, with required databases; combinations of multiple binners must explicitly include `das_tool` |
 | Enable host association | `--host_plasmid_linking true`; the default method is `co_abundance` and requires read quantification results |
@@ -220,13 +221,28 @@ corresponding status records to determine the reason.
 
 ### Candidate evidence and statistics scope
 
-The default decision method is `majority_vote`, with geNomad, PLASMe, PlasX,
-and Platon enabled. A strict majority (3 of 4) is required. Each tool has one
-vote; weights do not affect this method. The three other tools can select a
-contig without geNomad support, while geNomad alone cannot select it. A 2:2 tie
-is not selected. All four tool environments and databases must be configured.
-If a different tool subset is explicitly selected, the threshold is strictly
-more than half of that active subset; disabled tools are not voters.
+The default `tiered` method evaluates the four configured tools and records all
+input contigs in the consensus TSV. The selected FASTA includes all three
+disjoint tiers. Reports show the per-sample counts separately.
+
+| candidate_tier | Selection rule |
+|---|---|
+| A | At least three positive votes, with or without PLASMe |
+| B | Exactly two positive votes including PLASMe |
+| C | Only PLASMe positive, with Transformer evidence and a valid source_score ≥0.975 for contigs below 1,000 bp or ≥0.997 for longer contigs including 1,000 bp |
+| not_selected | All remaining contigs |
+
+The thresholds were selected on the simulated gut_v3 panel. They are not
+calibrated probabilities. The table retains `plasme_evidence`, `plasme_source_score`
+and `tier_c_threshold` for auditing. Missing scores, invalid values and BLASTn-only
+evidence cannot qualify for C. A and B use binary calls regardless of score.
+The authoritative field is `plasmid_call`. In tiered mode `combined_prediction`
+matches it. Other modes retain the legacy strict-majority comparison column.
+
+Use `--consensus_method majority_vote` to restore the previous strict majority.
+When only two or three tools are configured, `tiered` uses strict majority over
+that subset. geNomad alone uses `single_tool`. Missing output from a configured
+tool remains unknown and does not shrink the configured set.
 Missing per-contig calls do not count as positive votes or reduce the active
 tool denominator; missing positive-list entries are `unknown`, not chromosome
 calls or negative votes. `consensus_method` records the effective selection rule;

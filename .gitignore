@@ -49,3 +49,9 @@ tool-interface-audit-plan.md
 /meta_gut
 /paper/
 
+
+# HPC run outputs and figure bundles (kept local)
+/results-hpc/
+/gut_fig/
+/.ruff_cache/
+benchmark/**/.ruff_cache/

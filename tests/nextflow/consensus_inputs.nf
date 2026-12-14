@@ -6,10 +6,9 @@ include { PLASMID_STRUCTURE } from '../../modules/detection/structure'
 workflow {
     inputs = Channel.fromList(params.ids.split(',').toList()).map { sid ->
         def base = "${params.fixture_dir}/${sid}"
-        def extra = file("${base}.platon.tsv")
-        def plasx = file("${base}.plasx.tsv")
-        def legacy = file("${base}.scapp.fasta")
-        def extras = extra.exists() ? [extra] : (plasx.exists() ? [plasx] : (legacy.exists() ? [legacy] : []))
+        def extras = ['plasme.tsv', 'plasx.tsv', 'platon.tsv', 'scapp.fasta']
+            .collect { suffix -> file("${base}.${suffix}") }
+            .findAll { candidate -> candidate.exists() }
         tuple([id: sid], file("${base}.assembly.fa", checkIfExists: true),
               file("${base}.genomad.tsv", checkIfExists: true), extras)
     }

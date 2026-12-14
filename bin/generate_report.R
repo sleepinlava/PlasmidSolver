@@ -171,7 +171,8 @@ for (record in records) {
     if (!scalar_text(record$task_process) ||
         !scalar_text(record$script_sha256) || !grepl("^[0-9a-f]{64}$", record$script_sha256) ||
         !is.list(record$runtime_probe) || !scalar_text(record$runtime_probe$command) ||
-        !scalar_text(record$runtime_probe$stdout)) die("Invalid runtime command identity/probe")
+        !is.character(record$runtime_probe$stdout) || length(record$runtime_probe$stdout) != 1L ||
+        is.na(record$runtime_probe$stdout)) die("Invalid runtime command identity/probe")
     if (isTRUE(record$cohort)) {
       if (!is.list(record$cohort_samples) || !is.null(names(record$cohort_samples)) ||
           !length(record$cohort_samples) ||
@@ -185,8 +186,12 @@ for (record in records) {
           !scalar_text(record$analysis_sample_id) || !identical(record$analysis_sample_id, cohort_id))
         die("Invalid cohort runtime command identity")
     } else {
-      if (!scalar_text(record$sample_id) || !record$sample_id %in% expected ||
-          !scalar_text(record$analysis_sample_id)) die("Invalid runtime command identity/probe")
+      # Sample accessions must belong to the samplesheet; reference/cohort-scoped
+      # provenance (e.g. host reference builds, cohort binning) legitimately carries
+      # non-sample identifiers.
+      if (!scalar_text(record$sample_id) || !scalar_text(record$analysis_sample_id) ||
+          (grepl("^[SED]RR", record$sample_id) && !record$sample_id %in% expected))
+        die("Invalid runtime command identity/probe")
     }
     files <- unlist(record$files, use.names = FALSE)
     if (length(files) != 1L || !file.exists(files) || dir.exists(files))
@@ -214,6 +219,7 @@ for (record in records) {
   }
 }
 samples <- list()
+tier_counts <- list()
 for (sid in expected) {
   paths <- vapply(required_kinds, function(kind) {
     key <- paste(sid, kind, sep = "/")
@@ -234,6 +240,13 @@ for (sid in expected) {
       !setequal(ids, structure$plasmid_id)) die(paste0(sid, ": report FASTA/consensus/structure feature mismatch"))
   if (any(!structure$is_circular %in% c("true", "false"))) die(paste0(sid, ": invalid circularity value"))
   hits <- consensus$plasmid_call == "plasmid"
+  if ("candidate_tier" %in% names(consensus)) {
+    tier <- consensus$candidate_tier
+    if (any(!tier[hits] %in% c("A", "B", "C")) || any(tier[!hits] != "not_selected"))
+      die(paste0(sid, ": candidate tier and plasmid call disagree"))
+    tier_counts[[sid]] <- data.frame(sample_id = sid, A = sum(tier == "A"),
+                                     B = sum(tier == "B"), C = sum(tier == "C"))
+  }
   tools <- sort(unique(unlist(strsplit(consensus$supporting_tools[hits], ";", fixed = TRUE))))
   tools <- tools[!is.na(tools) & nzchar(tools)]
   samples[[sid]] <- list(contigs = length(ids), circular = sum(structure$is_circular == "true"), tools = tools)
@@ -273,6 +286,15 @@ for (sid in names(samples)) {
   e <- samples[[sid]]
   lines <- c(lines, sprintf("| %s | %d | %d | %s |", sid, e$contigs,
                             e$circular, paste(e$tools, collapse = ", ")))
+}
+if (length(tier_counts)) {
+  tier_counts <- do.call(rbind, unname(tier_counts))
+  lines <- c(lines, "", "### Candidate tiers", "",
+             "A requires at least three votes. B requires two including PLASMe.",
+             "C contains PLASMe-only Transformer candidates passing the length-specific cutoff.",
+             "All three tiers enter the candidate FASTA. See candidate_tier in the consensus table.", "",
+             "| sample_id | A | B | C |", "|---|---:|---:|---:|",
+             with(tier_counts, sprintf("| %s | %d | %d | %d |", sample_id, A, B, C)))
 }
 lines <- c(lines, "", "## Analysis sections", "")
 lines <- c(lines, "Unmarked sections have no recorded output; they may be disabled or gated by empty inputs.")
@@ -353,6 +375,7 @@ data_json <- file.path(normalizePath(opts[["out-prefix"]], mustWork = TRUE),
                        "report_data.json")
 # jsonlite leaks non-default rownames as a "_row" column; reset them first
 rownames(report_data$samples) <- NULL
+if (length(tier_counts)) report_data$candidate_tiers <- tier_counts
 write_char(jsonlite::toJSON(report_data, auto_unbox = TRUE, pretty = TRUE), data_json)
 
 # HTML: rendered from the R Markdown template when available (nf-core-style

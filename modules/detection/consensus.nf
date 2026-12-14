@@ -32,13 +32,19 @@ process PLASMID_CONSENSUS {
     def extras_args = extras ? (extras in List ? extras.collect { it.toString() } : [extras.toString()]).collect { "--extra ${it}" }.join(' ') : ''
     def domain_args = meta.analysis_entity == 'gplas_graph_node' ? '--include-all-contigs true' : ''
     def expected_tools = selectedTools(params.plasmid_detection_tools).join(',')
+    def tier_args = ''
+    if (params.consensus_method == 'tiered') {
+        def short_cutoff = params.get('tier_c_short', 0.975) as double
+        def long_cutoff = params.get('tier_c_long', 0.997) as double
+        tier_args = "--tier-c-short ${short_cutoff} --tier-c-long ${long_cutoff}"
+    }
     """
     cp -- "\${BASH_SOURCE[0]}" '${meta.id}.PLASMID_CONSENSUS.task_command.sh'
     plasmid_consensus.R \\
         --assembly ${assembly} \\
         --genomad-summary ${genomad_summary} \\
         ${extras_args} \\
-        --method ${params.consensus_method} \\
+        --method ${params.consensus_method} ${tier_args} \\
         --expected-tools "${expected_tools}" \\
         --weights "${params.consensus_weights}" \\
         ${domain_args} \\

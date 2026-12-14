@@ -57,6 +57,23 @@ class PlatonChecked(unittest.TestCase):
         self.assertEqual(Path(program.pf.__file__).read_bytes(), original)
         self.assertEqual(checked.sha(Path(program.pf.__file__)), checked.SOURCE_SHA256['functions.py'])
 
+    def test_inc_type_bitscore_repair_changes_one_parse_and_no_package_bytes(self):
+        import platon.platon as program
+        original = Path(program.pf.__file__).read_bytes()
+        record = checked.repair_inc_type_bitscore(program)
+        removed = Counter(line[1:] for line in record['diff'].splitlines() if line.startswith('-') and not line.startswith('---'))
+        added = Counter(line[1:] for line in record['diff'].splitlines() if line.startswith('+') and not line.startswith('+++'))
+        old, new = removed-added, added-removed
+        self.assertEqual(sum(old.values()), 1); self.assertEqual(sum(new.values()), 1)
+        self.assertIn('bitscore', next(iter(old))); self.assertIn('float(cols[6])', next(iter(new)))
+        self.assertEqual(Path(program.pf.__file__).read_bytes(), original)
+        self.assertEqual(checked.sha(Path(program.pf.__file__)), checked.SOURCE_SHA256['functions.py'])
+
+    def test_inc_type_bitscore_repair_rebinds_search_inc_type_to_compat(self):
+        import platon.platon as program
+        checked.repair_inc_type_bitscore(program)
+        self.assertEqual(program.pf.search_inc_type.__module__, 'platon_inc_bitscore_compat')
+
     def test_duplicate_empty_record_and_path_IDs_are_rejected(self):
         path = self.root/'bad.fa'
         for content in ['>dup\nACGT\n>dup\nTGCA\n', '>empty\n', '>../outside\nACGT\n']:
