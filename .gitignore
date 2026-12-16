@@ -6,16 +6,10 @@ data/
 __pycache__/
 *.pyc
 
-# doc
-docs/review-fix-plan.md
-docs/计划书.md
-docs/review-executability-repro.py
-docs/review-executability-round2.md
-docs/review-fix-plan-detailed.md
-docs/*
-!docs/tool-interface-audit-plan.md
-!docs/tool-audit/
-!docs/tool-audit/**
+# local docs and HPC notes (kept out of git)
+/docs/
+/HPC-monitor-handoff.md
+/HPC-usage.md
 
 # lazygit
 lazygit
@@ -40,10 +34,6 @@ lazygit
 /null/
 /blast-log.txt
 .local-dev
-
-# docs/
-docs/tool-audit
-tool-interface-audit-plan.md
 
 # benchmark workspace and manuscript drafts (kept local)
 /meta_gut
