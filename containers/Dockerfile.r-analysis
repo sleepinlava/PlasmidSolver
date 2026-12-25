@@ -1,0 +1,11 @@
+# Binary packages for envs/r_analysis.yml. Keep Nextflow metrics (ps) and
+# the HTML renderer (Pandoc) available in non-interactive tasks.
+FROM docker.io/library/debian:trixie-slim
+
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        python3-matplotlib python3-numpy python3-scipy python3-pil fonts-liberation \
+        procps pandoc r-base-core r-cran-data.table r-cran-vegan \
+        r-cran-jsonlite r-cran-digest r-cran-rmarkdown \
+        r-bioc-biostrings r-bioc-rsamtools \
+    && rm -rf /var/lib/apt/lists/* \
+    && Rscript -e 'stopifnot(getRversion() >= "4.3", rmarkdown::pandoc_available(), all(vapply(c("vegan", "data.table", "Biostrings", "Rsamtools", "jsonlite", "digest", "rmarkdown"), requireNamespace, logical(1), quietly = TRUE)))'

@@ -1,0 +1,70 @@
+﻿图号	阶段	主题	面板	适用范围	工具或字段	本页数据来源	说明
+01A	00  /  输入	输入模式与样本规模	平台与分析阶段	配置	illumina ont pacbio_hifi hybrid assembly	配置核对 + 模拟汇总	深蓝为默认，青色为可选或按输入触发，灰色为跳过。
+01B	00  /  输入	输入模式与样本规模	测序输入量	按平台	FASTQ POD5 BAM	配置核对 + 模拟汇总	每点一个样本，纵轴为十亿碱基（Gb）。
+01C	00  /  输入	输入模式与样本规模	输入文件与转换路径	按输入	Dorado SAMtools FASTQ	配置核对 + 模拟汇总	各输入路径的样本数。此处展示三套独立的输入情景。
+01D	00  /  输入	输入模式与样本规模	转换后的读段质量	按输入	Dorado SAMtools	配置核对 + 模拟汇总	Dorado 碱基识别和 SAMtools 格式转换示例，各抽取 2,200 条读段。
+02A	01  /  质控	短读段与长读段质控	过滤后保留的碱基比例	默认	fastp Filtlong HiFiAdapterFilt	模拟汇总	各样本保留率（%）。三种处理流程各有 24 个样本。
+02B	01  /  质控	短读段与长读段质控	短读段逐碱基质量	选用	FastQC fastp MultiQC	模拟汇总	FastQC 按读段位置汇总的中位 Q 值，浅色带为四分位范围。
+02C	01  /  质控	短读段与长读段质控	ONT 读段长度分布	默认	NanoPlot MultiQC ONT	模拟汇总	NanoPlot 汇总示意，末档合并不短于 28 kb 的读段。
+02D	01  /  质控	短读段与长读段质控	去宿主阶段移除的读段比例	选用	Bowtie2 minimap2 host_reference	模拟汇总	横轴按样本排列，纵轴为移除的读段占比（%）。
+03A	02–03  /  组装	组装连续性与覆盖度	QUAST 组装 N50	默认及备选	MEGAHIT metaSPAdes metaFlye hifiasm-meta OPERA-MS hybridSPAdes QUAST	模拟汇总	按组装路径汇总 24 个样本的 N50 中位数（kb）。
+03B	02–03  /  组装	组装连续性与覆盖度	总长度与片段数量	默认及备选	QUAST	模拟汇总	每点一个组装，纵轴为总长度（Mb），横轴为片段数（千条）。
+03C	02–03  /  组装	组装连续性与覆盖度	组装片段覆盖度	默认	CoverM contig_coverage Bowtie2 minimap2	模拟汇总	X01 的模拟 CoverM 结果。横轴采用对数刻度，纵轴为片段数。
+03D	02–03  /  组装	组装连续性与覆盖度	ONT 抛光前后长度变化	选用	medaka	模拟汇总	Medaka 示例，同一行的两个点对应同一份组装的总长度（Mb）。
+04A	04  /  检测	四种检测工具的支持情况	各工具支持的片段数	默认	geNomad PLASMe PlasX Platon	报告输入汇总	条形末端为记录条数，各工具的计数可以重叠。
+04B	04  /  检测	四种检测工具的支持情况	工具间共同支持	默认	plasmid_predictions	报告输入汇总	对角线为各自支持总数，其余单元格为两种工具共同支持的条数。
+04C	04  /  检测	四种检测工具的支持情况	互斥的支持组合	默认	plasmid_consensus	报告输入汇总	圆点表示参与的工具，条形为仅由该组合支持的片段数。
+04D	04  /  检测	四种检测工具的支持情况	同一候选池的规则对照	默认及备选	tiered majority_vote intersection weighted_vote single_tool	报告输入汇总	显示满足各条件的记录数。加权与单工具在此例中计数相同。
+05A	04  /  分层与结构	候选分层与环状标记	每个样本的分层数量	默认	tiered candidate_tier	报告统计 + 模拟长度	柱高为候选总数。虚线左侧为 X 组，右侧为 Y 组。
+05B	04  /  分层与结构	候选分层与环状标记	各层环状候选占比	默认	plasmid_structure is_circular	报告统计 + 模拟长度	横轴为百分比，分母为该层全部候选条数。
+05C	04  /  分层与结构	候选分层与环状标记	环状与拓扑未知	默认	topology_status circular	报告统计 + 模拟长度	每根柱表示一个样本中两种状态的比例（%）。
+05D	04  /  分层与结构	候选分层与环状标记	分层长度分布	补充模拟	length_bp	报告统计 + 模拟长度	按模拟长度区间计数，单元格为各层的片段条数。
+06A	05  /  分箱	质粒分箱与图结构结果	MOB-recon 分箱比例	选用	mob_recon mob_suite	模拟汇总	纵轴为各样本已分箱的候选片段占该样本全部候选片段的百分比。
+06B	05  /  分箱	质粒分箱与图结构结果	gplas2 箱内节点数量	选用	gplas2	模拟汇总	按节点数分档，条长为该档的箱数。节点与组装片段分开计数。
+06C	05  /  分箱	质粒分箱与图结构结果	MOB-recon 分箱状态	选用	mob_recon mob_suite	模拟汇总	纵轴为本地候选片段数，按是否分配到箱中拆分。
+06D	05  /  分箱	质粒分箱与图结构结果	Recycler 环路径长度	选用	Recycler	模拟汇总	每个点代表一条输出路径，按样本组展示长度分布（kb）。
+07A	06  /  分型	分型结果与未分类记录	PlasmidFinder 类型分布	默认	PlasmidFinder	模拟汇总	按复制子类型统计命中记录数，同一候选可以有多条记录。
+07B	06  /  分型	分型结果与未分类记录	MOB-typer 分类构成	默认	mob_typer	模拟汇总	纵轴为分型记录占比（%）。每条记录归入一个示例类别。
+07C	06  /  分型	分型结果与未分类记录	COPLA 分类覆盖率	选用	copla	模拟汇总	每个点代表一个样本，纵轴为可归类候选数占全部候选数的百分比。
+07D	06  /  分型	分型结果与未分类记录	系统检出数	选用	conjscan macsyfinder	模拟汇总	每个符号表示一个样本的系统数。两个工具分别显示，避免重复相加。
+08A	07  /  群落与 MAG	群落组成与基因组分箱	MetaPhlAn 群落组成	默认	metaphlan	模拟汇总	每个样本的相对丰度合计为 100%，横轴按样本排列。
+08B	07  /  群落与 MAG	群落组成与基因组分箱	Kraken2 读段分类比例	Illumina 选用	Kraken2	模拟汇总	纵轴为已分类读段比例（%）。点为各样本，横线为组内中位数。
+08C	07  /  群落与 MAG	群落组成与基因组分箱	MAG 分箱与整合	选用	MetaBAT2 CONCOCT SemiBin DAS_Tool	模拟汇总	逐样本展示三个分箱器及 DAS Tool 整合后的箱数。
+08D	07  /  群落与 MAG	群落组成与基因组分箱	CheckM2 质量与 GTDB-Tk 分类	选用	CheckM2 GTDB-Tk gtdbtk	模拟汇总	每点为一个整合箱，纵轴为污染度（%），颜色表示分类状态。
+09A	07  /  关联	宿主预测与关联证据	预测结果的分类层级	选用	PlasmidHostFinder HOTSPOT	模拟汇总	上行为已有组装模式，下行为读段模式，格内为记录数。
+09B	07  /  关联	宿主预测与关联证据	共丰度系数分布	选用	co_abundance spearman pearson	模拟汇总	示意筛选前的系数分布，各模拟 240 个值。
+09C	07  /  关联	宿主预测与关联证据	TETRA 组成分数	仅评分	sequence TETRA	模拟汇总	纵轴为模拟记录数。当前流程不据此生成宿主关联。
+09D	07  /  关联	宿主预测与关联证据	长读段桥接证据	长读段选用	long_read bridge	模拟汇总	按记录中的支持读段数分档。横轴为每档记录条数。
+10A	08  /  注释	功能注释与命中记录	编码区与预测蛋白	默认及选用	Bakta Prodigal	模拟汇总	每点一个样本。比较 Bakta 编码区数与 Prodigal 蛋白数。
+10B	08  /  注释	功能注释与命中记录	注释命中记录	默认及选用	AMRFinderPlus ABRicate RGI CARD	模拟汇总	每个点为单样本记录数。AMRFinderPlus 为默认分支。
+10C	08  /  注释	功能注释与命中记录	结构相关注释	默认	ISEScan IntegronFinder	模拟汇总	单元格为每个样本的记录条数，颜色越深代表记录越多。
+10D	08  /  注释	功能注释与命中记录	扩展注释的样本覆盖	选用	eggNOG_mapper mob_suite	模拟汇总	横轴为样本数，按输出状态拆分；每个工具合计 24 个。
+11A	09  /  比较	跨样本聚类与参考比较	MMseqs2 聚类规模	默认	MMseqs2 PLASMID_CATALOG_PREPARE	模拟汇总	横轴为簇数，纵轴为每簇所含的候选片段数。
+11B	09  /  比较	跨样本聚类与参考比较	BLASTn 命中概况	选用	blast BLASTN	模拟汇总	按样本汇总本地候选片段的命中状态，纵轴为片段条数。
+11C	09  /  比较	跨样本聚类与参考比较	MUMmer 参考覆盖	选用	mummer	模拟汇总	显示 6 个匿名参考的覆盖率（%），点为样本，箱内线为中位数。
+11D	09  /  比较	跨样本聚类与参考比较	clinker 图形输出	选用	clinker	模拟汇总	示意图形报告的生成状态。条形表示各状态下的样本数。
+12A	10  /  定量	本地候选与共享参考定量	混合模式的两条本地定量路径	默认	CoverM Bowtie2 minimap2 hybrid	模拟定量 + 校验表	各点为一个样本的本地候选覆盖度中位数（倍）。
+12B	10  /  定量	本地候选与共享参考定量	候选子集的计数占比	默认	sample_states shared_reference raw_count	模拟定量 + 校验表	分母为完整共享参考上的有效比对记录数，纵轴为百分比。
+12C	10  /  定量	本地候选与共享参考定量	共享特征覆盖度	默认	plasmid_abundance contig_abundance	模拟定量 + 校验表	取平均覆盖度最高的 10 个特征，颜色表示 log₂（1 + 覆盖度）。
+12D	10  /  定量	本地候选与共享参考定量	共享特征归一化示意	补充派生	TPM RPKM	模拟定量 + 校验表	每点一个特征。纵轴为平均 TPM，横轴为平均 RPKM，均用对数刻度。
+13A	11  /  多样性	样本内多样性	丰富度	默认	richness	diversity.R 实算	覆盖度大于零的共享特征数。下方标注各组中位数。
+13B	11  /  多样性	样本内多样性	Shannon 指数	默认	shannon	diversity.R 实算	使用自然对数计算。下方标注各组中位数。
+13C	11  /  多样性	样本内多样性	Gini-Simpson 指数	默认	simpson	diversity.R 实算	1 减去各特征相对覆盖度的平方和。下方标注各组中位数。
+13D	11  /  多样性	样本内多样性	Pielou 均匀度	默认	pielou	diversity.R 实算	Shannon 指数除以丰富度的自然对数。下方标注各组中位数。
+14A	11  /  多样性	样本间距离与主坐标分析	Bray-Curtis 距离矩阵	默认	bray_curtis_matrix TSS	diversity.R 实算 + 派生	各轴按相同样本顺序排列。白色对角线为自身比较。
+14B	11  /  多样性	样本间距离与主坐标分析	PCoA 样本排序	派生	PCoA	diversity.R 实算 + 派生	相同颜色和形状代表同一组。图中仅展示前两个坐标轴。
+14C	11  /  多样性	样本间距离与主坐标分析	组内与组间距离	派生	Bray-Curtis	diversity.R 实算 + 派生	每点表示一对样本。各组内部用不重复的样本对，排除自身。
+14D	11  /  多样性	样本间距离与主坐标分析	主坐标轴的解释比例	派生	PCoA eigenvalues	diversity.R 实算 + 派生	柱高为单轴解释占比（%），显示前十个正特征值。
+15A	11  /  差异分析	两种组间差异分析	Welch 火山图	选用	run_differential_internal Welch	Welch + DESeq2 实算	120 个特征中，X 组较高 7 个，Y 组较高 8 个。
+15B	11  /  差异分析	两种组间差异分析	DESeq2 火山图	选用	run_differential_deseq2	Welch + DESeq2 实算	119 个特征中，X 组较高 8 个，Y 组较高 8 个。
+15C	11  /  差异分析	两种组间差异分析	共同受检特征的效应方向	派生	Welch DESeq2	Welch + DESeq2 实算	每点代表一个特征，虚线为两种方法的倍数变化相等。
+15D	11  /  差异分析	两种组间差异分析	校正后是否过线	派生	padj q_value	Welch + DESeq2 实算	仅比较两种方法共同受检的特征。空白缺测不作阴性处理。
+16A	12  /  网络	FastSpar 相关与协方差	相关矩阵	选用	network_prepare FastSpar correlation	FastSpar 1.0.0 实算	青色为正，橙色为负。横纵轴均为 120 个共享特征。
+16B	12  /  网络	FastSpar 相关与协方差	协方差矩阵	选用	network_prepare FastSpar covariance	FastSpar 1.0.0 实算	青色为正，橙色为负。横纵轴均为 120 个共享特征。
+16C	12  /  网络	FastSpar 相关与协方差	全部特征对的相关分布	派生	FastSpar	FastSpar 1.0.0 实算	排除对角线和镜像重复，纵轴为各区间的特征对数。
+16D	12  /  网络	FastSpar 相关与协方差	局部网络示例	派生	network subset	FastSpar 1.0.0 实算	取 F001–F012，显示 |r| ≥ 0.50 的边。实线为正，虚线为负。
+17A	报告  /  运行概况	结果记录与计算资源	报告中的阶段记录	默认	report_data.json report.html report.md methods.md report_inputs.json	报告实算 + 虚拟任务	以原版 report_data.json 为准。青色表示存在记录，灰色表示未记录。
+17B	报告  /  运行概况	结果记录与计算资源	共享定量与模型状态	默认及选用	validation.json diversity_status deseq2_status network_status sample_states	报告实算 + 虚拟任务	用记录数核对同一批样本是否进入统计步骤。
+17C	报告  /  运行概况	结果记录与计算资源	任务时间线	模拟任务	pipeline_info timeline.html	报告实算 + 虚拟任务	横轴为距流程启动的分钟数。存在重叠的条形表示并行任务。
+17D	报告  /  运行概况	结果记录与计算资源	任务峰值内存	模拟任务	pipeline_info report.html	报告实算 + 虚拟任务	各阶段的示例任务峰值内存（GB），不代表资源配置建议。
+09 注	07  /  关联	宿主预测与关联证据	CRISPR	未实现	crispr	代码核对	主流程拒绝该选项，不绘制模拟结果。

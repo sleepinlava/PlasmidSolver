@@ -1,0 +1,648 @@
+[
+  {
+    "number": 1,
+    "stage": "00  /  输入",
+    "title": "输入模式与样本规模",
+    "intro": "五种输入模式分别展示。每个情景使用 24 个虚拟样本，混合模式的输入量为长短读段之和。",
+    "source": "配置核对 + 模拟汇总",
+    "note": "已有组装直接进入质量评估。POD5、BAM 转换取决于输入格式。各平台的示例数据不用于比较平台优劣。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "平台与分析阶段",
+        "mode": "配置",
+        "desc": "深蓝为默认，青色为可选或按输入触发，灰色为跳过。",
+        "tools": "illumina ont pacbio_hifi hybrid assembly"
+      },
+      {
+        "panel": "B",
+        "title": "测序输入量",
+        "mode": "按平台",
+        "desc": "每点一个样本，纵轴为十亿碱基（Gb）。",
+        "tools": "FASTQ POD5 BAM"
+      },
+      {
+        "panel": "C",
+        "title": "输入文件与转换路径",
+        "mode": "按输入",
+        "desc": "各输入路径的样本数。此处展示三套独立的输入情景。",
+        "tools": "Dorado SAMtools FASTQ"
+      },
+      {
+        "panel": "D",
+        "title": "转换后的读段质量",
+        "mode": "按输入",
+        "desc": "Dorado 碱基识别和 SAMtools 格式转换示例，各抽取 2,200 条读段。",
+        "tools": "Dorado SAMtools"
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "stage": "01  /  质控",
+    "title": "短读段与长读段质控",
+    "intro": "比较同一样本过滤前后的变化。涉及去宿主的面板使用提供了宿主参考的独立情景。",
+    "source": "模拟汇总",
+    "note": "MultiQC 默认汇总 Illumina、ONT 和混合模式。HiFi 单独汇总。混合模式的短读段和长读段分别处理。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "过滤后保留的碱基比例",
+        "mode": "默认",
+        "desc": "各样本保留率（%）。三种处理流程各有 24 个样本。",
+        "tools": "fastp Filtlong HiFiAdapterFilt"
+      },
+      {
+        "panel": "B",
+        "title": "短读段逐碱基质量",
+        "mode": "选用",
+        "desc": "FastQC 按读段位置汇总的中位 Q 值，浅色带为四分位范围。",
+        "tools": "FastQC fastp MultiQC"
+      },
+      {
+        "panel": "C",
+        "title": "ONT 读段长度分布",
+        "mode": "默认",
+        "desc": "NanoPlot 汇总示意，末档合并不短于 28 kb 的读段。",
+        "tools": "NanoPlot MultiQC ONT"
+      },
+      {
+        "panel": "D",
+        "title": "去宿主阶段移除的读段比例",
+        "mode": "选用",
+        "desc": "横轴按样本排列，纵轴为移除的读段占比（%）。",
+        "tools": "Bowtie2 minimap2 host_reference"
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "stage": "02–03  /  组装",
+    "title": "组装连续性与覆盖度",
+    "intro": "分别展示不同组装路径的输出范围、单个样本的覆盖度和 ONT 抛光前后的变化。",
+    "source": "模拟汇总",
+    "note": "组装器应用于不同的输入场景。面板中的数值均为模拟值，不能作为工具性能排名。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "QUAST 组装 N50",
+        "mode": "默认及备选",
+        "desc": "按组装路径汇总 24 个样本的 N50 中位数（kb）。",
+        "tools": "MEGAHIT metaSPAdes metaFlye hifiasm-meta OPERA-MS hybridSPAdes QUAST"
+      },
+      {
+        "panel": "B",
+        "title": "总长度与片段数量",
+        "mode": "默认及备选",
+        "desc": "每点一个组装，纵轴为总长度（Mb），横轴为片段数（千条）。",
+        "tools": "QUAST"
+      },
+      {
+        "panel": "C",
+        "title": "组装片段覆盖度",
+        "mode": "默认",
+        "desc": "X01 的模拟 CoverM 结果。横轴采用对数刻度，纵轴为片段数。",
+        "tools": "CoverM contig_coverage Bowtie2 minimap2"
+      },
+      {
+        "panel": "D",
+        "title": "ONT 抛光前后长度变化",
+        "mode": "选用",
+        "desc": "Medaka 示例，同一行的两个点对应同一份组装的总长度（Mb）。",
+        "tools": "medaka"
+      }
+    ]
+  },
+  {
+    "number": 4,
+    "stage": "04  /  检测",
+    "title": "四种检测工具的支持情况",
+    "intro": "统计范围为报告已选中的 1,274 条本地候选记录。一个片段可以同时得到多个工具支持。",
+    "source": "报告输入汇总",
+    "note": "不同判定规则仅在已入选的片段上作描述性对照。未模拟全组装的阴性结果，无法据此评估检出率或准确率。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "各工具支持的片段数",
+        "mode": "默认",
+        "desc": "条形末端为记录条数，各工具的计数可以重叠。",
+        "tools": "geNomad PLASMe PlasX Platon"
+      },
+      {
+        "panel": "B",
+        "title": "工具间共同支持",
+        "mode": "默认",
+        "desc": "对角线为各自支持总数，其余单元格为两种工具共同支持的条数。",
+        "tools": "plasmid_predictions"
+      },
+      {
+        "panel": "C",
+        "title": "互斥的支持组合",
+        "mode": "默认",
+        "desc": "圆点表示参与的工具，条形为仅由该组合支持的片段数。",
+        "tools": "plasmid_consensus"
+      },
+      {
+        "panel": "D",
+        "title": "同一候选池的规则对照",
+        "mode": "默认及备选",
+        "desc": "显示满足各条件的记录数。加权与单工具在此例中计数相同。",
+        "tools": "tiered majority_vote intersection weighted_vote single_tool"
+      }
+    ]
+  },
+  {
+    "number": 5,
+    "stage": "04  /  分层与结构",
+    "title": "候选分层与环状标记",
+    "intro": "以样本内的候选记录为单位。前三幅图从报告及其模拟输入计数，长度分布单独模拟。",
+    "source": "报告统计 + 模拟长度",
+    "note": "环状标记表示候选证据。没有环状证据的记录保留为拓扑未知。分层统计不能等同于完整质粒数。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "每个样本的分层数量",
+        "mode": "默认",
+        "desc": "柱高为候选总数。虚线左侧为 X 组，右侧为 Y 组。",
+        "tools": "tiered candidate_tier"
+      },
+      {
+        "panel": "B",
+        "title": "各层环状候选占比",
+        "mode": "默认",
+        "desc": "横轴为百分比，分母为该层全部候选条数。",
+        "tools": "plasmid_structure is_circular"
+      },
+      {
+        "panel": "C",
+        "title": "环状与拓扑未知",
+        "mode": "默认",
+        "desc": "每根柱表示一个样本中两种状态的比例（%）。",
+        "tools": "topology_status circular"
+      },
+      {
+        "panel": "D",
+        "title": "分层长度分布",
+        "mode": "补充模拟",
+        "desc": "按模拟长度区间计数，单元格为各层的片段条数。",
+        "tools": "length_bp"
+      }
+    ]
+  },
+  {
+    "number": 6,
+    "stage": "05  /  分箱",
+    "title": "质粒分箱与图结构结果",
+    "intro": "三种分箱工具的结果分别按候选片段、图节点和环路径汇总。面板 A 和 C 分别展示同一批候选的分箱比例和数量。",
+    "source": "模拟汇总",
+    "note": "gplas2 和 Recycler 依赖兼容的组装图。MOB-recon 的分箱别名为 mob_suite。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "MOB-recon 分箱比例",
+        "mode": "选用",
+        "desc": "纵轴为各样本已分箱的候选片段占该样本全部候选片段的百分比。",
+        "tools": "mob_recon mob_suite"
+      },
+      {
+        "panel": "B",
+        "title": "gplas2 箱内节点数量",
+        "mode": "选用",
+        "desc": "按节点数分档，条长为该档的箱数。节点与组装片段分开计数。",
+        "tools": "gplas2"
+      },
+      {
+        "panel": "C",
+        "title": "MOB-recon 分箱状态",
+        "mode": "选用",
+        "desc": "纵轴为本地候选片段数，按是否分配到箱中拆分。",
+        "tools": "mob_recon mob_suite"
+      },
+      {
+        "panel": "D",
+        "title": "Recycler 环路径长度",
+        "mode": "选用",
+        "desc": "每个点代表一条输出路径，按样本组展示长度分布（kb）。",
+        "tools": "Recycler"
+      }
+    ]
+  },
+  {
+    "number": 7,
+    "stage": "06  /  分型",
+    "title": "分型结果与未分类记录",
+    "intro": "按工具分别展示分型记录的组成、覆盖比例与系统检出数。类型采用匿名编号，保留未分类记录。",
+    "source": "模拟汇总",
+    "note": "面板中的记录、片段、系统具有不同的计数单位。CONJScan 与 MacSyFinder 在此配置中使用相同模型，结果不作独立证据叠加。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "PlasmidFinder 类型分布",
+        "mode": "默认",
+        "desc": "按复制子类型统计命中记录数，同一候选可以有多条记录。",
+        "tools": "PlasmidFinder"
+      },
+      {
+        "panel": "B",
+        "title": "MOB-typer 分类构成",
+        "mode": "默认",
+        "desc": "纵轴为分型记录占比（%）。每条记录归入一个示例类别。",
+        "tools": "mob_typer"
+      },
+      {
+        "panel": "C",
+        "title": "COPLA 分类覆盖率",
+        "mode": "选用",
+        "desc": "每个点代表一个样本，纵轴为可归类候选数占全部候选数的百分比。",
+        "tools": "copla"
+      },
+      {
+        "panel": "D",
+        "title": "系统检出数",
+        "mode": "选用",
+        "desc": "每个符号表示一个样本的系统数。两个工具分别显示，避免重复相加。",
+        "tools": "conjscan macsyfinder"
+      }
+    ]
+  },
+  {
+    "number": 8,
+    "stage": "07  /  群落与 MAG",
+    "title": "群落组成与基因组分箱",
+    "intro": "群落组成来自读段分类情景。MAG 面板单独展示分箱汇总、质量评估和分类状态。",
+    "source": "模拟汇总",
+    "note": "MetaPhlAn 的相对丰度与 Kraken2 的读段计数分母不同。已有组装模式跳过 MAG 分析。类群编号仅为模拟标签。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "MetaPhlAn 群落组成",
+        "mode": "默认",
+        "desc": "每个样本的相对丰度合计为 100%，横轴按样本排列。",
+        "tools": "metaphlan"
+      },
+      {
+        "panel": "B",
+        "title": "Kraken2 读段分类比例",
+        "mode": "Illumina 选用",
+        "desc": "纵轴为已分类读段比例（%）。点为各样本，横线为组内中位数。",
+        "tools": "Kraken2"
+      },
+      {
+        "panel": "C",
+        "title": "MAG 分箱与整合",
+        "mode": "选用",
+        "desc": "逐样本展示三个分箱器及 DAS Tool 整合后的箱数。",
+        "tools": "MetaBAT2 CONCOCT SemiBin DAS_Tool"
+      },
+      {
+        "panel": "D",
+        "title": "CheckM2 质量与 GTDB-Tk 分类",
+        "mode": "选用",
+        "desc": "每点为一个整合箱，纵轴为污染度（%），颜色表示分类状态。",
+        "tools": "CheckM2 GTDB-Tk gtdbtk"
+      }
+    ]
+  },
+  {
+    "number": 9,
+    "stage": "07  /  关联",
+    "title": "宿主预测与关联证据",
+    "intro": "仅用匿名汇总量示意不同分支的结果形态。各面板没有可互相追踪的宿主或片段标识。",
+    "source": "模拟汇总",
+    "note": "TETRA 仅输出探索性分数，不能据此指派宿主。CRISPR 关联尚未实现。预测、相关和桥接记录均不等同于已确认的宿主。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "预测结果的分类层级",
+        "mode": "选用",
+        "desc": "上行为已有组装模式，下行为读段模式，格内为记录数。",
+        "tools": "PlasmidHostFinder HOTSPOT"
+      },
+      {
+        "panel": "B",
+        "title": "共丰度系数分布",
+        "mode": "选用",
+        "desc": "示意筛选前的系数分布，各模拟 240 个值。",
+        "tools": "co_abundance spearman pearson"
+      },
+      {
+        "panel": "C",
+        "title": "TETRA 组成分数",
+        "mode": "仅评分",
+        "desc": "纵轴为模拟记录数。当前流程不据此生成宿主关联。",
+        "tools": "sequence TETRA"
+      },
+      {
+        "panel": "D",
+        "title": "长读段桥接证据",
+        "mode": "长读段选用",
+        "desc": "按记录中的支持读段数分档。横轴为每档记录条数。",
+        "tools": "long_read bridge"
+      }
+    ]
+  },
+  {
+    "number": 10,
+    "stage": "08  /  注释",
+    "title": "功能注释与命中记录",
+    "intro": "以汇总计数对照各分支的展示效果。仅显示模拟类别和记录总量，不展示具体基因或序列。",
+    "source": "模拟汇总",
+    "note": "注释工具的数据库、注释对象与输出单位可能不同。工具之间的记录数不相加，也不能用于比较工具灵敏度。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "编码区与预测蛋白",
+        "mode": "默认及选用",
+        "desc": "每点一个样本。比较 Bakta 编码区数与 Prodigal 蛋白数。",
+        "tools": "Bakta Prodigal"
+      },
+      {
+        "panel": "B",
+        "title": "注释命中记录",
+        "mode": "默认及选用",
+        "desc": "每个点为单样本记录数。AMRFinderPlus 为默认分支。",
+        "tools": "AMRFinderPlus ABRicate RGI CARD"
+      },
+      {
+        "panel": "C",
+        "title": "结构相关注释",
+        "mode": "默认",
+        "desc": "单元格为每个样本的记录条数，颜色越深代表记录越多。",
+        "tools": "ISEScan IntegronFinder"
+      },
+      {
+        "panel": "D",
+        "title": "扩展注释的样本覆盖",
+        "mode": "选用",
+        "desc": "横轴为样本数，按输出状态拆分；每个工具合计 24 个。",
+        "tools": "eggNOG_mapper mob_suite"
+      }
+    ]
+  },
+  {
+    "number": 11,
+    "stage": "09  /  比较",
+    "title": "跨样本聚类与参考比较",
+    "intro": "聚类按本地候选记录计数。外部参考比较以匿名命中、区间覆盖和图形输出状态作示意。",
+    "source": "模拟汇总",
+    "note": "MMseqs2 聚类与共享定量中的精确序列去重用途不同。clinker 依赖 Bakta，面板 D 只汇总图形输出状态。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "MMseqs2 聚类规模",
+        "mode": "默认",
+        "desc": "横轴为簇数，纵轴为每簇所含的候选片段数。",
+        "tools": "MMseqs2 PLASMID_CATALOG_PREPARE"
+      },
+      {
+        "panel": "B",
+        "title": "BLASTn 命中概况",
+        "mode": "选用",
+        "desc": "按样本汇总本地候选片段的命中状态，纵轴为片段条数。",
+        "tools": "blast BLASTN"
+      },
+      {
+        "panel": "C",
+        "title": "MUMmer 参考覆盖",
+        "mode": "选用",
+        "desc": "显示 6 个匿名参考的覆盖率（%），点为样本，箱内线为中位数。",
+        "tools": "mummer"
+      },
+      {
+        "panel": "D",
+        "title": "clinker 图形输出",
+        "mode": "选用",
+        "desc": "示意图形报告的生成状态。条形表示各状态下的样本数。",
+        "tools": "clinker"
+      }
+    ]
+  },
+  {
+    "number": 12,
+    "stage": "10  /  定量",
+    "title": "本地候选与共享参考定量",
+    "intro": "混合模式的本地定量可分别使用短读段和长读段。共享定量只使用短读段，跨样本比较采用同一套特征编号。",
+    "source": "模拟定量 + 校验表",
+    "note": "A 为独立的本地定量情景。B–D 读取通过输入校验的共享表。TPM 和 RPKM 在此用模拟长度及计数计算，仅作量纲示意。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "混合模式的两条本地定量路径",
+        "mode": "默认",
+        "desc": "各点为一个样本的本地候选覆盖度中位数（倍）。",
+        "tools": "CoverM Bowtie2 minimap2 hybrid"
+      },
+      {
+        "panel": "B",
+        "title": "候选子集的计数占比",
+        "mode": "默认",
+        "desc": "分母为完整共享参考上的有效比对记录数，纵轴为百分比。",
+        "tools": "sample_states shared_reference raw_count"
+      },
+      {
+        "panel": "C",
+        "title": "共享特征覆盖度",
+        "mode": "默认",
+        "desc": "取平均覆盖度最高的 10 个特征，颜色表示 log₂（1 + 覆盖度）。",
+        "tools": "plasmid_abundance contig_abundance"
+      },
+      {
+        "panel": "D",
+        "title": "共享特征归一化示意",
+        "mode": "补充派生",
+        "desc": "每点一个特征。纵轴为平均 TPM，横轴为平均 RPKM，均用对数刻度。",
+        "tools": "TPM RPKM"
+      }
+    ]
+  },
+  {
+    "number": 13,
+    "stage": "11  /  多样性",
+    "title": "样本内多样性",
+    "intro": "24 个样本按 X、Y 两组显示。每点一个样本，箱内横线为中位数，箱体覆盖第 25 至 75 百分位。",
+    "source": "diversity.R 实算",
+    "note": "四项指标均来自共享候选片段的覆盖度。各指标坐标范围不同，组间箱体的高低只作描述性比较。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "丰富度",
+        "mode": "默认",
+        "desc": "覆盖度大于零的共享特征数。下方标注各组中位数。",
+        "tools": "richness"
+      },
+      {
+        "panel": "B",
+        "title": "Shannon 指数",
+        "mode": "默认",
+        "desc": "使用自然对数计算。下方标注各组中位数。",
+        "tools": "shannon"
+      },
+      {
+        "panel": "C",
+        "title": "Gini-Simpson 指数",
+        "mode": "默认",
+        "desc": "1 减去各特征相对覆盖度的平方和。下方标注各组中位数。",
+        "tools": "simpson"
+      },
+      {
+        "panel": "D",
+        "title": "Pielou 均匀度",
+        "mode": "默认",
+        "desc": "Shannon 指数除以丰富度的自然对数。下方标注各组中位数。",
+        "tools": "pielou"
+      }
+    ]
+  },
+  {
+    "number": 14,
+    "stage": "11  /  多样性",
+    "title": "样本间距离与主坐标分析",
+    "intro": "Bray-Curtis 距离基于各样本内的覆盖度比例。右侧排序图由距离矩阵派生，每个点代表一个样本。",
+    "source": "diversity.R 实算 + 派生",
+    "note": "同一样本会参与多对距离，样本对并非独立重复。PCoA 各轴占比以正特征值总和为分母，未执行组间显著性检验。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "Bray-Curtis 距离矩阵",
+        "mode": "默认",
+        "desc": "各轴按相同样本顺序排列。白色对角线为自身比较。",
+        "tools": "bray_curtis_matrix TSS"
+      },
+      {
+        "panel": "B",
+        "title": "PCoA 样本排序",
+        "mode": "派生",
+        "desc": "相同颜色和形状代表同一组。图中仅展示前两个坐标轴。",
+        "tools": "PCoA"
+      },
+      {
+        "panel": "C",
+        "title": "组内与组间距离",
+        "mode": "派生",
+        "desc": "每点表示一对样本。各组内部用不重复的样本对，排除自身。",
+        "tools": "Bray-Curtis"
+      },
+      {
+        "panel": "D",
+        "title": "主坐标轴的解释比例",
+        "mode": "派生",
+        "desc": "柱高为单轴解释占比（%），显示前十个正特征值。",
+        "tools": "PCoA eigenvalues"
+      }
+    ]
+  },
+  {
+    "number": 15,
+    "stage": "11  /  差异分析",
+    "title": "两种组间差异分析",
+    "intro": "统一为 X 相对 Y 的方向。正值表示 X 组更高。火山图虚线对应 BH 校正后 P = 0.05，灰色表示未过线。",
+    "source": "Welch + DESeq2 实算",
+    "note": "Welch 比较覆盖度，DESeq2 拟合模拟整数计数。DESeq2 预过滤排除 1 个特征。两种方法使用不同度量，不能将显著数之差视为优劣。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "Welch 火山图",
+        "mode": "选用",
+        "desc": "120 个特征中，X 组较高 7 个，Y 组较高 8 个。",
+        "tools": "run_differential_internal Welch"
+      },
+      {
+        "panel": "B",
+        "title": "DESeq2 火山图",
+        "mode": "选用",
+        "desc": "119 个特征中，X 组较高 8 个，Y 组较高 8 个。",
+        "tools": "run_differential_deseq2"
+      },
+      {
+        "panel": "C",
+        "title": "共同受检特征的效应方向",
+        "mode": "派生",
+        "desc": "每点代表一个特征，虚线为两种方法的倍数变化相等。",
+        "tools": "Welch DESeq2"
+      },
+      {
+        "panel": "D",
+        "title": "校正后是否过线",
+        "mode": "派生",
+        "desc": "仅比较两种方法共同受检的特征。空白缺测不作阴性处理。",
+        "tools": "padj q_value"
+      }
+    ]
+  },
+  {
+    "number": 16,
+    "stage": "12  /  网络",
+    "title": "FastSpar 相关与协方差",
+    "intro": "网络准备脚本保留 24 个样本和 120 个特征。两张矩阵按相同的相关性聚类顺序重排，省略对角线。",
+    "source": "FastSpar 1.0.0 实算",
+    "note": "边仅表示相关，不代表直接作用或因果关系。面板 D 的展示阈值只用于控制图形密度，未经显著性或稳定性检验。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "相关矩阵",
+        "mode": "选用",
+        "desc": "青色为正，橙色为负。横纵轴均为 120 个共享特征。",
+        "tools": "network_prepare FastSpar correlation"
+      },
+      {
+        "panel": "B",
+        "title": "协方差矩阵",
+        "mode": "选用",
+        "desc": "青色为正，橙色为负。横纵轴均为 120 个共享特征。",
+        "tools": "network_prepare FastSpar covariance"
+      },
+      {
+        "panel": "C",
+        "title": "全部特征对的相关分布",
+        "mode": "派生",
+        "desc": "排除对角线和镜像重复，纵轴为各区间的特征对数。",
+        "tools": "FastSpar"
+      },
+      {
+        "panel": "D",
+        "title": "局部网络示例",
+        "mode": "派生",
+        "desc": "取 F001–F012，显示 |r| ≥ 0.50 的边。实线为正，虚线为负。",
+        "tools": "network subset"
+      }
+    ]
+  },
+  {
+    "number": 17,
+    "stage": "报告  /  运行概况",
+    "title": "结果记录与计算资源",
+    "intro": "前两幅图核对本次模拟报告和样本状态。后两幅图使用独立的虚拟任务记录展示 Nextflow 资源视图。",
+    "source": "报告实算 + 虚拟任务",
+    "note": "未记录输出可能源于分支未启用或缺少输入。本次仅运行统计和报告脚本，任务用时与内存均非 Nextflow 实测值。",
+    "panels": [
+      {
+        "panel": "A",
+        "title": "报告中的阶段记录",
+        "mode": "默认",
+        "desc": "以原版 report_data.json 为准。青色表示存在记录，灰色表示未记录。",
+        "tools": "report_data.json report.html report.md methods.md report_inputs.json"
+      },
+      {
+        "panel": "B",
+        "title": "共享定量与模型状态",
+        "mode": "默认及选用",
+        "desc": "用记录数核对同一批样本是否进入统计步骤。",
+        "tools": "validation.json diversity_status deseq2_status network_status sample_states"
+      },
+      {
+        "panel": "C",
+        "title": "任务时间线",
+        "mode": "模拟任务",
+        "desc": "横轴为距流程启动的分钟数。存在重叠的条形表示并行任务。",
+        "tools": "pipeline_info timeline.html"
+      },
+      {
+        "panel": "D",
+        "title": "任务峰值内存",
+        "mode": "模拟任务",
+        "desc": "各阶段的示例任务峰值内存（GB），不代表资源配置建议。",
+        "tools": "pipeline_info report.html"
+      }
+    ]
+  }
+]

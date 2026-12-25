@@ -1,0 +1,6 @@
+name: plasmidsolver-assembly-hifi
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - hifiasm_meta

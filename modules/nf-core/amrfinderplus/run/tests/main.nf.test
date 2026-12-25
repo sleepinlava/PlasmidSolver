@@ -1,0 +1,83 @@
+nextflow_process {
+
+    name "Test Process AMRFINDERPLUS_RUN"
+    script "../main.nf"
+    process "AMRFINDERPLUS_RUN"
+
+    tag "modules"
+    tag "modules_nfcore"
+    tag "amrfinderplus"
+    tag "amrfinderplus/run"
+    tag "amrfinderplus/update"
+
+    setup {
+
+        run("AMRFINDERPLUS_UPDATE") {
+            script "modules/nf-core/amrfinderplus/update/main.nf"
+            process {
+                """
+                """
+            }
+        }
+    }
+
+    test("amrfinderplus/run - haemophilus_influenzae - genome_fna_gz") {
+
+        when {
+            process {
+                """
+                def ResourceIdentity = new GroovyClassLoader().parseClass(new File("${new File('lib/ResourceIdentity.groovy').absolutePath}"))
+                def resource = { value ->
+                    if (!value) return tuple([], [schema_version: 2, resource_state: 'absent'])
+                    def root = file(value, checkIfExists: true)
+                    tuple(root, ResourceIdentity.capture(root))
+                }
+
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/haemophilus_influenzae/genome/genome.fna.gz', checkIfExists: true)
+                ]
+                input[1] = AMRFINDERPLUS_UPDATE.out.db.map { resource.call(it) }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+
+    test("amrfinderplus/run - haemophilus_influenzae - genome_fna_gz - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def ResourceIdentity = new GroovyClassLoader().parseClass(new File("${new File('lib/ResourceIdentity.groovy').absolutePath}"))
+                def resource = { value ->
+                    if (!value) return tuple([], [schema_version: 2, resource_state: 'absent'])
+                    def root = file(value, checkIfExists: true)
+                    tuple(root, ResourceIdentity.capture(root))
+                }
+
+                input[0] = [
+                    [ id:'test' ],
+                    file(params.modules_testdata_base_path + 'genomics/prokaryotes/haemophilus_influenzae/genome/genome.fna.gz', checkIfExists: true)
+                ]
+                input[1] = AMRFINDERPLUS_UPDATE.out.db.map { resource.call(it) }
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(sanitizeOutput(process.out)).match() }
+            )
+        }
+    }
+}

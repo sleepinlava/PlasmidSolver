@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宏基因组统计图册 · PlasmidSolver</title>
+<style>
+*{box-sizing:border-box}
+:root{--rule:#d6e0e2;--ink:#142c39;--quiet:#425964;--link:#065d86;--accent:#046c65}
+body{margin:0;background:#f6f8f8;color:var(--ink);font:14px/1.58 "Liberation Sans","Noto Sans CJK SC","Microsoft Yahei",sans-serif}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+button,input,select{color:var(--ink);font:inherit;border:1px solid #bfcdd0;padding:5px 10px;background:white;border-radius:4px}
+input{width:100%}button,select{cursor:pointer}button:hover,a:hover{color:var(--accent);background:#eef6f5}
+button:disabled{color:#9caeb2;cursor:default}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #0072b2}
+aside{background:white;position:fixed;width:302px;inset:0 auto 0 0;display:flex;flex-direction:column;border-right:1px solid var(--rule)}
+.start{padding:23px 19px 12px}.brand{letter-spacing:2.5px;font-size:11px;color:var(--link);font-weight:700}
+h1{font-size:21px;margin:3px 0 13px}.filters,.row,.actions,.lks,.export{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.filters{margin-top:10px;gap:5px}.filters button{font-size:12.5px;padding:3px 7px}
+.filters .on{background:#173c50;color:white;border-color:#173c50}
+.counter{font-size:12px;color:var(--quiet);display:flex;justify-content:space-between;margin-top:12px}
+#menu{overflow:auto;padding:0 8px 8px;flex:1}
+#menu button{width:100%;display:flex;align-items:baseline;text-align:left;gap:10px;font-size:13.5px;border-radius:2px;border:0;border-left:3px solid transparent;padding:7px 6px}
+#menu span{font:12px/1.5 monospace;color:#5a6b73}
+#menu button.active{color:#084b6f;background:#e4f2f8;border-left-color:var(--link);font-weight:bold}
+#menu .added span{color:var(--accent);font-weight:700}
+.lks{border-top:1px solid var(--rule);padding:13px 14px;justify-content:space-around;font-size:13px}
+main{margin-left:302px;padding:21px 3.1vw 60px}
+article{margin:auto;max-width:1230px}.row{justify-content:space-between;gap:10px}
+.eyebrow{font-size:13px;color:var(--quiet)}.tag{color:var(--accent);font-weight:700}
+.actions{font-size:13px}.actions button{padding:3px 10px}
+h2{font-size:clamp(19px,1.9vw,26px);line-height:1.4;margin:12px 0 8px}
+p{margin:6px 0 11px}#summary{color:var(--quiet)}
+.export{margin:14px 0 10px;gap:13px;font-size:13px}#page{max-width:100%}.export a{font-weight:bold}
+#previous,.compare-name{display:none}
+#frame.compare{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:14px}
+#frame.compare .compare-name{display:block;text-align:center;font-weight:bold;margin:5px 0 10px}
+#frame.compare #previous{display:block}#oldart{display:block;width:100%}
+#frame.compare #art{max-height:none}
+#frame.compare.zoom{grid-template-columns:1200px 1200px}
+#frame.compare.zoom #art{width:1200px}
+#compare[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+@media(max-width:1050px){#frame.compare{grid-template-columns:1fr}#frame.compare.zoom{grid-template-columns:1200px}}
+#frame{overflow:auto;background:white;border:1px solid var(--rule);padding:12px}
+#art{display:block;width:100%;max-height:74vh;object-fit:contain;cursor:zoom-in;margin:auto}
+#frame.zoom #art{width:1512px;max-height:none;cursor:zoom-out}
+#frame.single #art{max-width:620px}
+#frame.single.zoom #art{width:900px;max-width:none}
+.lower{margin-top:18px;background:white;padding:17px 20px;border:1px solid var(--rule)}
+#explain{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}
+#explain p{margin:3px 0 10px}#explain b{margin-right:7px}#explain small{white-space:nowrap;margin-left:6px;font-weight:400;color:var(--quiet)}
+.note{border-left:3px solid var(--accent);padding:4px 10px;color:#2f484e;background:#f2f8f7}
+h3{font-size:15px;margin:16px 0 5px}.ref{margin:4px 0 10px;color:var(--quiet);font-size:13px}
+#sources{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13px;overflow-wrap:anywhere}
+footer{font-size:12.5px;color:var(--quiet);margin-top:17px}
+@media(max-width:925px){aside{width:100%;position:static}#menu{max-height:150px;flex:auto}
+.start{padding:14px 16px 8px}.lks{padding:8px}main{margin:0;padding:15px 2vw}#explain{display:block}
+h1{font-size:18px;margin-bottom:5px}.lower,#frame{padding:7px}#frame #art{max-height:none}.actions button{padding:4px 9px}}
+</style>
+<aside>
+<div class="start">
+<div class="brand">PlasmidSolver</div>
+<h1>宏基因组统计图册</h1>
+<input id="query" type="search" placeholder="按图号、主题或工具查找" aria-label="检索图册">
+<div class="filters" id="filters">
+<button data-key="all" class="on">全部</button><button data-key="new">新增</button>
+<button data-key="default">默认</button><button data-key="option">选用</button>
+<button data-key="single">单栏</button>
+</div>
+<div class="counter"><span id="count"></span><span>23 图 · 92 面板</span></div>
+</div>
+<nav id="menu" aria-label="图册目录"></nav>
+<div class="lks"><a href="output/pdf/Atlas.pdf">整册 PDF</a><a href="source/panel_index.tsv">面板索引</a><a href="checks/exports.tsv">导出检查</a></div>
+</aside>
+<main><article>
+<div class="row">
+<div class="eyebrow"><b id="figid"></b>　<span class="tag">模拟数据</span>　X、Y 两组各 12 例　<span id="origin"></span></div>
+<div class="actions"><button id="prev" title="键盘左键">← 上一图</button><button id="next" title="键盘右键">下一图 →</button></div>
+</div>
+<h2 id="topic"></h2>
+<p id="summary"></p>
+<div class="row export">
+<select id="page" aria-label="选择整图或单栏面板"></select>
+<div class="actions"><button id="compare" aria-pressed="false">对照旧版</button><button id="zoom">放大</button>　下载新版　<a id="pdf" download>PDF</a>　<a id="svg" download>SVG</a>　<a id="png" download>PNG · 600 dpi</a></div>
+</div>
+<div id="frame">
+<div id="previous"><div class="compare-name">旧版 · 汇报排版</div><img id="oldart" alt="同一主题的旧版排版"></div>
+<div><div class="compare-name">新版 · 期刊排版</div><img id="art" alt=""></div>
+</div>
+<div class="lower">
+<div id="explain"></div>
+<p class="note" id="note"></p>
+<h3>绘图数据</h3><div id="sources"></div>
+<div id="papers"></div>
+</div>
+<footer>共 120 个共享特征。上游分支含独立模拟汇总，不能用于评估工具性能。预览可离线查看，下载原图和数据时请保留解压后的目录结构。<br>
+版式参考 <a id="guide" target="_blank" rel="noopener">Nature Research Figure Guide</a>。图内字号 5–7 pt，组合图面板字母 8 pt。图稿含模拟数据标记。</footer>
+</article></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {book,imgs,refs,files,previous}=JSON.parse($('data').textContent);
+const fid=n=>'F'+String(n).padStart(2,'0');
+const link=(name,url)=>{let a=document.createElement('a');a.textContent=name;a.href=url;return a};
+const set=(i,t)=>$(i).textContent=t;
+let comparing=location.hash.endsWith('-compare');
+let filter='all',shown=book,number=22,variant='',big=false;
+const hasSingle=p=>p.panels.some(v=>v.single);
+const fits=p=>({all:true,new:p.no>17,default:p.panels.some(v=>v.mode.includes('默认')),option:p.panels.some(v=>/选用|备选|按输入|仅评分/.test(v.mode)),single:hasSingle(p)})[filter];
+function zoom(on){
+ big=on;$('frame').classList.toggle('zoom',on);set('zoom',on?'适应窗口':'放大');
+ $('frame').scrollTo(0,0);
+}
+function select(key){
+ variant=key;
+ const p=book[number-1],single=key.length>3;
+ $('page').value=key;
+ $('frame').classList.toggle('single',single);zoom(false);
+ $('art').src='data:image/png;base64,'+imgs[key];
+ $('art').alt=key+' '+p.title;
+ for(let ext of ['pdf','svg','png'])$(ext).href=(single?'single/':'figures/')+key+'.'+ext;
+ $('explain').replaceChildren();
+ for(const v of p.panels){
+   if(single&&v.single!==key)continue;
+   let para=document.createElement('p'),title=document.createElement('b'),mode=document.createElement('small');
+   title.textContent=v.letter+'　'+v.cn;
+   mode.textContent=v.mode;
+   para.append(title,v.desc,mode);$('explain').append(para);
+ }
+ const canCompare=Object.hasOwn(previous,key);
+ $('compare').hidden=!canCompare;
+ if(!canCompare)comparing=false;
+ $('frame').classList.toggle('compare',comparing);
+ $('compare').setAttribute('aria-pressed',comparing?'true':'false');
+ set('compare',comparing?'只看新版':'对照旧版');
+ if(comparing)$('oldart').src='data:image/png;base64,'+previous[key];
+ history.replaceState(null,'','#'+key.slice(1)+(comparing?'-compare':''));
+}
+function show(p,key,scroll=false){
+ const id=fid(p.no);number=p.no;
+ set('figid',id+(number>17?'　新增分析':''));set('origin',p.source);
+ set('topic',p.title);set('summary',p.summary);set('note',p.note);
+ $('page').replaceChildren(new Option('双栏整图 · 183 mm × '+p.height+' mm',id));
+ for(let v of p.panels)if(v.single)$('page').add(new Option('单栏 · 89 mm　'+v.letter+'　'+v.cn,v.single));
+ $('sources').replaceChildren(...files[id].map(path=>link(path.split('/').pop(),path)));
+ $('papers').replaceChildren();
+ if(p.refs.length){
+   let h=document.createElement('h3');h.textContent='图形参考与本图的处理';$('papers').append(h);
+   for(let code of p.refs){
+     const [name,title,url,desc]=refs[code],r=document.createElement('p'),a=link(name+' · '+title,url);
+     a.target='_blank';a.rel='noopener';r.className='ref';r.append(a,document.createElement('br'),desc);$('papers').append(r);
+   }
+ }
+ const chosen=key&&Object.hasOwn(imgs,key)&&key.startsWith(id)?key:filter==='single'?p.panels.find(v=>v.single).single:id;
+ select(chosen);
+ const i=shown.indexOf(p);
+ $('prev').disabled=i<=0;$('next').disabled=i<0||i===shown.length-1;
+ for(const b of $('menu').children){
+   let active=Number(b.dataset.key)===number;b.classList.toggle('active',active);
+   b.setAttribute('aria-current',active?'page':'false');
+   if(active){
+     let m=$('menu');
+     if(b.offsetTop<m.offsetTop+m.scrollTop||b.offsetTop+b.offsetHeight>m.offsetTop+m.scrollTop+m.clientHeight)m.scrollTop=b.offsetTop-m.offsetTop-60;
+   }
+ }
+ if(scroll)window.scrollTo(0,window.innerWidth<=925?document.querySelector('main').offsetTop:0);
+}
+function list(key){
+ let txt=$('query').value.trim().toLowerCase();
+ shown=book.filter(p=>fits(p)&&[fid(p.no),p.title,p.summary,p.source,...p.panels.flatMap(v=>[v.name,v.cn,v.desc,v.tools,fid(p.no)+v.letter])].join(' ').toLowerCase().includes(txt));
+ set('count',shown.length+' 个匹配主题');$('menu').replaceChildren();
+ for(let p of shown){
+   let b=document.createElement('button'),index=document.createElement('span');
+   b.dataset.key=p.no;index.textContent=fid(p.no);b.append(index,p.title);
+   b.classList.toggle('added',p.no>17);b.onclick=()=>show(p,null,true);$('menu').append(b);
+ }
+ if(shown.length)show(shown.find(p=>p.no===number)||shown[0],key);
+ else{$('menu').textContent='没有匹配项，可清空关键词或切换筛选。';$('prev').disabled=$('next').disabled=true;}
+}
+function go(delta){let i=shown.findIndex(p=>p.no===number);if(i>=0&&shown[i+delta])show(shown[i+delta],null,true)}
+$('guide').href=refs.guide[2];$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('art').onclick=$('zoom').onclick=()=>zoom(!big);$('page').onchange=e=>select(e.target.value);
+$('query').oninput=()=>list();
+for(const b of $('filters').children)b.onclick=()=>{
+ filter=b.dataset.key;for(const el of $('filters').children)el.classList.toggle('on',el===b);list();
+};
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select')||e.altKey||e.metaKey||e.ctrlKey||big)return;
+ if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1);
+});
+$('compare').onclick=()=>{comparing=!comparing;select(variant)};
+$('oldart').onclick=()=>zoom(!big);
+const start='F'+location.hash.slice(1).replace('-compare','');
+if(Object.hasOwn(imgs,start))number=Number(start.slice(1,3));
+list(start);
+</script>
+</html>

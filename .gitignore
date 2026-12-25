@@ -1,0 +1,124 @@
+.nextflow*
+work/
+results/
+data/
+.DS_Store
+__pycache__/
+*.pyc
+
+# Publish only the user guide. Keep local notes and audit records private.
+/docs/*
+!/docs/README.md
+!/docs/README.zh-CN.md
+!/docs/getting-started/
+!/docs/guides/
+!/docs/reference/
+!/docs/development/
+
+# Local HPC notes
+/HPC-monitor-handoff.md
+/HPC-usage.md
+
+# lazygit
+lazygit
+
+# log
+*.log
+
+# agent
+.code/
+.aws/
+.agents/
+
+# nf-test runtime artifacts (plugin cache, wrapper scripts)
+.nf-test/
+.nf-test-*.nf
+.nf-core.yml
+
+# agent tooling dirs
+.codex/
+
+# Local test publication and external-tool scratch output
+/null/
+/blast-log.txt
+.local-dev
+
+# benchmark workspace and manuscript drafts (kept local)
+/meta_gut
+/paper/
+
+
+# HPC run outputs and figure bundles (kept local)
+/results-hpc/
+/gut_fig/
+/.ruff_cache/
+benchmark/**/.ruff_cache/
+
+# Local credentials and run configuration
+.key
+.env
+.env.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+.ssh/
+/resources.config
+/samples.tsv
+/.pytest_cache/
+
+# Benchmarks maintained in a separate repository
+/benchmark/gut_mini/
+/benchmark/gut_mini_art_v2/
+meta_gut/
+/benchmark/*
+
+# Site-only manifests, case-level fixtures and snapshots. Keep local copies.
+/docs/inner/
+/cohort_wrapup.nf
+/cohorts.json
+/sample_manifest.tsv
+/samplesheet.tsv
+/samplesheet.csv
+/samples.csv
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bam
+*.cram
+/benchmark/v3/new.tsv
+/benchmark/v3/reserve.tsv
+/benchmark/v3/strains.tsv
+/benchmark/v3/make_list.py
+/tests/nf-test/ena-multisample.lock.json
+/tests/nf-test/shotgun-multisample.lock.json
+/tests/nf-test/nodes-cross-sample-ena.nf.test
+/tests/nf-test/nodes-cross-sample-shotgun.nf.test
+/modules/nf-core/minimap2/align/tests/main.nf.test.snap
+/modules/nf-core/samtools/fastq/tests/main.nf.test.snap
+/modules/nf-core/spades/tests/main.nf.test
+/tests/nextflow/replay/coverage_provenance.nf
+/tests/nextflow/replay/fastp_provenance.nf
+/tests/nextflow/replay/fastqc_provenance.nf
+/tests/nextflow/replay/megahit_provenance.nf
+
+# Site-only utilities, recordings and tests tied to private historical commits.
+/internal/
+/tests/nf-test/history/
+/tests/nextflow/replay/
+/tests/run_semibin_runtime_resources.py
+/tests/nextflow/semibin_runtime_resources.nf.in
+/tests/run_mag_selection_validation.py
+/tests/run_gplas_validation.py
+/tests/run_plasx_validation.py
+/tests/run_plasme_interface.py
+/tests/run_medaka_framework.py
+/tests/run_medaka_optional_exec.py
+/tests/run_medaka_podman_exec.py
+/tests/run_medaka_production_cache.py
+/tests/run_medaka_retry.py

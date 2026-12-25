@@ -1,0 +1,20 @@
+name: plasmidsolver-r-analysis
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base>=4.3
+  - r-data.table
+  - r-vegan
+  - r-jsonlite
+  - r-digest
+  - r-rmarkdown
+  - pandoc
+  - python>=3.10
+  - matplotlib-base>=3.7
+  - numpy>=1.24
+  - scipy>=1.10
+  - pillow
+  - fonts-conda-ecosystem
+  - bioconductor-biostrings
+  - bioconductor-rsamtools

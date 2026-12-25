@@ -1,0 +1,6 @@
+name: plasmidsolver-minced
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - minced>=0.4.2

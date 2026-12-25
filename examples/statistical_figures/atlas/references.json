@@ -1,0 +1,12 @@
+{
+ "guide": ["Nature Research Figure Guide", "图形规范与字体", "https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications/", "使用坐标线和刻度、可编辑文字与高对比度标注。"],
+ "export": ["Nature Research Figure Guide", "分栏尺寸与导出", "https://research-figure-guide.nature.com/figures/building-and-exporting-figure-panels/", "按单栏 89 mm 或双栏 183 mm 排版，图高不超过 170 mm。"],
+ "rare": ["Nature Microbiology (2026)", "Unbinned contigs expand known diversity in the global microbiome", "https://www.nature.com/articles/s41564-026-02314-6", "图 1a 的样本累积思路。这里累计的是匿名共享特征，并未估算物种总数。"],
+ "virgo": ["Nature Communications (2025)", "VIRGO2: an enhanced gene catalog of the vaginal microbiome provides insights into its functional and ecology complexity", "https://www.nature.com/articles/s41467-025-67136-2", "图 3b 的目录累积曲线。新增逐样本的边际增量和检出率敏感性。"],
+ "prevalence": ["Nature Communications (2025)", "Metagenomic global survey and in-depth genomic analyses of Ruminococcus gnavus reveal differences across host lifestyle and health status", "https://www.nature.com/articles/s41467-025-56449-x", "图 1 单独考察检出率与丰度。本文的排序及累积占比为补充描述。"],
+ "mapping": ["mSystems (2026)", "Metagenome-assembled genomes from a population-based cohort uncover novel gut species and within-species diversity, revealing prevalent disease associations", "https://doi.org/10.1128/msystems.00114-26", "图 3a–c 对照组装与映射的统计口径。这里比较本地入选与共享参考检出。"],
+ "forest": ["Nature Communications (2025)", "Human intestinal fungus Clavispora lusitaniae attenuates colitis through Pyruvate decarboxylase-derived Indole-3-ethanol", "https://www.nature.com/articles/s41467-025-64914-w", "借鉴 Hedges g 森林图与检验结果并列的排版。当前为独立两组模拟样本，未做荟萃分析。"],
+ "cmd": ["Nature Communications (2025)", "Meta-analysis of 22,710 human microbiome metagenomes defines an oral-to-gut microbial enrichment score and associations with host health and disease", "https://www.nature.com/articles/s41467-025-66888-1", "图 4 的标准化效应量与横向区间展示。删一敏感性面板为本示例扩展。"],
+ "disp": ["Communications Biology (2024)", "Cross-comparison of gut metagenomic profiling strategies", "https://www.nature.com/articles/s42003-024-07158-6", "参考图 4 及其多样性分析，同时检查组别效应和组内离散度。此处 PERMDISP 以空间中位数为中心。"],
+ "cluster": ["Nature Microbiology (2025)", "Ecological dynamics of Enterobacteriaceae in the human gut microbiome across global populations", "https://www.nature.com/articles/s41564-024-01912-6", "参考扩展数据图 8b 的聚类热图与分类注释布局。本例另加跨面板对齐的数值条。"]
+}

@@ -1,0 +1,185 @@
+// Uses the upstream nf-test pipeline/stderr contract and nf-core/mag's
+// broken-samplesheet cases, translated to PlasmidSolver's TSV input schema.
+nextflow_pipeline {
+    name 'P0 PlasmidSolver input contracts'
+    script '../../main.nf'
+    config './validation.config'
+    tag 'P0'
+    tag 'pipeline'
+
+    test('duplicate biological sample IDs are rejected') {
+        when {
+            params {
+                samplesheet = new File('tests/nf-test/fixtures/duplicate.tsv').absolutePath
+                outdir = "$outputDir"
+            }
+        }
+        then {
+            assert workflow.failed
+            assert workflow.stderr.join('\n').contains('duplicate sample_id')
+            assert workflow.trace.succeeded().isEmpty()
+        }
+    }
+    test('sample IDs containing spaces are rejected') {
+        when {
+            params {
+                samplesheet = new File('tests/nf-test/fixtures/invalid.tsv').absolutePath
+                outdir = "$outputDir"
+            }
+        }
+        then {
+            assert workflow.failed
+            assert workflow.stderr.join('\n').contains('invalid sample_id')
+            assert workflow.trace.succeeded().isEmpty()
+        }
+    }
+    test('missing paired mate is rejected') {
+        when {
+            params {
+                samplesheet = new File('tests/nf-test/fixtures/missing-read2.tsv').absolutePath
+                outdir = "$outputDir"
+            }
+        }
+        then {
+            assert workflow.failed
+            assert workflow.stderr.join('\n').contains('illumina requires read1/read2')
+            assert workflow.trace.succeeded().isEmpty()
+        }
+    }
+    test('mandatory geNomad database is enforced') {
+        when {
+            params {
+                samplesheet = new File('tests/nf-test/fixtures/duplicate.tsv').absolutePath
+                genomad_db = null
+                outdir = "$outputDir"
+            }
+        }
+        then {
+            assert workflow.failed
+            assert workflow.stderr.join('\n').contains('geNomad is mandatory')
+            assert workflow.trace.succeeded().isEmpty()
+        }
+    }
+    test('unimplemented CRISPR does not silently succeed') {
+        when {
+            params {
+                samplesheet = new File('tests/nf-test/fixtures/duplicate.tsv').absolutePath
+                host_plasmid_linking = true
+                host_linking_optional_methods = ['crispr']
+                outdir = "$outputDir"
+            }
+        }
+        then {
+            assert workflow.failed
+            assert workflow.stderr.join('\n').contains('CRISPR host-plasmid linking is not implemented')
+            assert workflow.trace.succeeded().isEmpty()
+        }
+    }
+    [
+        ['unsupported platform', [platform: 'invalid'], '--platform must be one of'],
+        ['unsupported short read assembler', [short_read_assembler: 'invalid'], 'short_read_assembler must be'],
+        ['unsupported hybrid assembler', [hybrid_assembler: 'invalid'], 'hybrid_assembler must be'],
+        ['enabled Bakta without database', [annotation_tools: ['bakta'], bakta_db: null], 'requires --bakta_db'],
+        ['enabled MOB typer without database', [typing_tools: ['mob_typer'], mob_suite_db: null], 'requires --mob_suite_db'],
+        ['clinker without Bakta', [comparative_optional_tools: ['clinker']], "requires annotation_tools 'bakta'"]
+    ].each { caseName, overrides, diagnostic ->
+        test(caseName) {
+            when {
+                params {
+                    samplesheet = new File('tests/nf-test/fixtures/duplicate.tsv').absolutePath
+                    outdir = "$outputDir"
+                    overrides.each { key, value -> delegate.setProperty(key, value) }
+                }
+            }
+            then {
+                assert workflow.failed
+                assert workflow.stderr.join('\n').contains(diagnostic)
+                assert workflow.trace.succeeded().isEmpty()
+            }
+        }
+    }
+
+    [
+        ['Recycler with MEGAHIT', [platform:'illumina', short_read_assembler:'megahit']],
+        ['Recycler with OPERA-MS', [platform:'hybrid', hybrid_assembler:'opera_ms']],
+        ['Recycler with assembly input', [platform:'assembly']],
+        ['Recycler with ONT', [platform:'ont']],
+        ['Recycler with HiFi', [platform:'pacbio_hifi']]
+    ].each { caseName, overrides ->
+        test(caseName) {
+            when {
+                params {
+                    samplesheet = new File('tests/nf-test/fixtures/duplicate.tsv').absolutePath
+                    outdir = "$outputDir"
+                    plasmid_binning_tools = ['recycler']
+                    overrides.each { key, value -> delegate.setProperty(key, value) }
+                }
+            }
+            then {
+                assert workflow.failed
+                assert workflow.stderr.join('\n').contains('Recycler requires illumina with --short_read_assembler metaspades or hybrid with --hybrid_assembler hybridspades')
+                assert workflow.trace.succeeded().isEmpty()
+                assert workflow.trace.failed().isEmpty()
+            }
+        }
+    }
+
+    ['plasmid_detection_tools', 'plasmid_binning_tools'].each { key ->
+        test("removed SCAPP is rejected in ${key}") {
+            when {
+                params {
+                    samplesheet = new File('tests/nf-test/fixtures/duplicate.tsv').absolutePath
+                    outdir = "$outputDir"
+                    delegate.setProperty(key, ['scapp'])
+                }
+            }
+            then {
+                assert workflow.failed
+                assert workflow.stderr.join('\n').contains("SCAPP nodes have been removed; remove 'scapp' from --${key}")
+                assert workflow.trace.succeeded().isEmpty()
+                assert workflow.trace.failed().isEmpty()
+            }
+        }
+    }
+
+    // Selection errors must win over later samplesheet/database guards.
+    [
+        ['retired PlasMAAG in list', [plasmid_binning_tools: ['plasmaag']], "PlasMAAG has been retired. Remove 'plasmaag' from --plasmid_binning_tools."],
+        ['retired PlasMAAG in mixed selection', [plasmid_binning_tools: 'mob_recon, plasmaag'], "PlasMAAG has been retired. Remove 'plasmaag' from --plasmid_binning_tools."],
+        ['unknown polishing_tools', [polishing_tools: ['__unknown_tool__']], "--polishing_tools has unknown tool '__unknown_tool__'"],
+        ['unknown plasmid_detection_tools', [plasmid_detection_tools: ['__unknown_tool__']], "--plasmid_detection_tools has unknown tool '__unknown_tool__'"],
+        ['unknown plasmid_binning_tools', [plasmid_binning_tools: ['__unknown_tool__']], "--plasmid_binning_tools has unknown tool '__unknown_tool__'"],
+        ['unknown typing_tools', [typing_tools: ['__unknown_tool__']], "--typing_tools has unknown tool '__unknown_tool__'"],
+        ['unknown typing_optional_tools', [typing_optional_tools: ['__unknown_tool__']], "--typing_optional_tools has unknown tool '__unknown_tool__'"],
+        ['unknown host_prediction_tools', [host_prediction_tools: ['__unknown_tool__']], "--host_prediction_tools has unknown tool '__unknown_tool__'"],
+        ['unknown mag_tools', [mag_tools: ['__unknown_tool__']], "--mag_tools has unknown tool '__unknown_tool__'"],
+        ['unknown host_linking_methods', [host_linking_methods: ['__unknown_tool__']], "--host_linking_methods has unknown tool '__unknown_tool__'"],
+        ['unknown host_linking_optional_methods', [host_linking_optional_methods: ['__unknown_tool__']], "--host_linking_optional_methods has unknown tool '__unknown_tool__'"],
+        ['unknown annotation_tools', [annotation_tools: ['__unknown_tool__']], "--annotation_tools has unknown tool '__unknown_tool__'"],
+        ['unknown annotation_optional_tools', [annotation_optional_tools: ['__unknown_tool__']], "--annotation_optional_tools has unknown tool '__unknown_tool__'"],
+        ['unknown comparative_tools', [comparative_tools: ['__unknown_tool__']], "--comparative_tools has unknown tool '__unknown_tool__'"],
+        ['unknown comparative_optional_tools', [comparative_optional_tools: ['__unknown_tool__']], "--comparative_optional_tools has unknown tool '__unknown_tool__'"],
+        ['empty comma entry', [plasmid_detection_tools: 'genomad,,platon'], '--plasmid_detection_tools has an empty tool name'],
+        ['trailing comma entry', [plasmid_detection_tools: 'genomad,'], '--plasmid_detection_tools has an empty tool name'],
+        ['empty list entry', [plasmid_detection_tools: ['']], '--plasmid_detection_tools has an empty tool name'],
+        ['null list entry', [plasmid_detection_tools: [null]], '--plasmid_detection_tools has an invalid tool name'],
+        ['nested list entry', [plasmid_detection_tools: [['platon']]], '--plasmid_detection_tools has an invalid tool name'],
+        ['map selection', [plasmid_detection_tools: [platon: true]], '--plasmid_detection_tools must be a list of tool names']
+    ].each { caseName, overrides, diagnostic ->
+        test(caseName) {
+            when {
+                params {
+                    samplesheet = new File('tests/nf-test/fixtures/duplicate.tsv').absolutePath
+                    outdir = "$outputDir"
+                    overrides.each { key, value -> delegate.setProperty(key, value) }
+                }
+            }
+            then {
+                assert workflow.failed
+                assert workflow.stderr.join('\n').contains(diagnostic)
+                assert workflow.trace.succeeded().isEmpty()
+                assert workflow.trace.failed().isEmpty()
+            }
+        }
+    }
+}

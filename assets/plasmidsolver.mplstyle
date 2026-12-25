@@ -1,0 +1,45 @@
+# Publication figures. Default physical size is 89 x 62 mm.
+# Set figsize=(183/25.4, height_mm/25.4) for two columns.
+# Avoid bbox_inches='tight' when dimensions must be preserved.
+figure.figsize: 3.503937, 2.440945
+figure.dpi: 144
+figure.facecolor: white
+savefig.facecolor: white
+savefig.dpi: 600
+font.family: sans-serif
+font.sans-serif: Arial, Helvetica, Liberation Sans, DejaVu Sans
+font.size: 6.2
+font.weight: normal
+pdf.fonttype: 42
+ps.fonttype: 42
+svg.fonttype: none
+svg.hashsalt: psatlas
+text.color: 151719
+axes.edgecolor: 151719
+axes.labelcolor: 151719
+axes.spines.top: False
+axes.spines.right: False
+axes.linewidth: 0.5
+axes.labelsize: 6.4
+axes.labelpad: 2
+axes.grid: False
+axes.unicode_minus: True
+axes.titlesize: 6.9
+axes.titleweight: bold
+axes.titlelocation: left
+axes.prop_cycle: cycler('color', ['0072B2', 'D55E00', '00846D', '995788', 'E69F00', '203E63', '929DA4'])
+xtick.color: 151719
+ytick.color: 151719
+xtick.major.size: 2
+ytick.major.size: 2
+xtick.major.width: 0.5
+ytick.major.width: 0.5
+xtick.major.pad: 1.8
+ytick.major.pad: 1.8
+xtick.labelsize: 5.7
+ytick.labelsize: 5.7
+legend.fontsize: 5.8
+legend.frameon: False
+lines.linewidth: 0.8
+lines.solid_capstyle: round
+lines.markersize: 3.2

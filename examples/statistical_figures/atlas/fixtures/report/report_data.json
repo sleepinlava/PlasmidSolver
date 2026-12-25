@@ -1,0 +1,368 @@
+{
+  "project_name": "Simulated cohort",
+  "platform": "simulated",
+  "date": "2026-12-24",
+  "samples": [
+    {
+      "sample_id": "X01",
+      "consensus_plasmids": 46,
+      "circular": 1,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "X02",
+      "consensus_plasmids": 29,
+      "circular": 2,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "X03",
+      "consensus_plasmids": 48,
+      "circular": 5,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "X04",
+      "consensus_plasmids": 70,
+      "circular": 8,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "X05",
+      "consensus_plasmids": 50,
+      "circular": 5,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "X06",
+      "consensus_plasmids": 46,
+      "circular": 6,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "X07",
+      "consensus_plasmids": 43,
+      "circular": 3,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "X08",
+      "consensus_plasmids": 73,
+      "circular": 10,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "X09",
+      "consensus_plasmids": 64,
+      "circular": 12,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "X10",
+      "consensus_plasmids": 40,
+      "circular": 7,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "X11",
+      "consensus_plasmids": 72,
+      "circular": 12,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "X12",
+      "consensus_plasmids": 51,
+      "circular": 6,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "Y01",
+      "consensus_plasmids": 45,
+      "circular": 9,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "Y02",
+      "consensus_plasmids": 50,
+      "circular": 7,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "Y03",
+      "consensus_plasmids": 71,
+      "circular": 12,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "Y04",
+      "consensus_plasmids": 74,
+      "circular": 13,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "Y05",
+      "consensus_plasmids": 59,
+      "circular": 5,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "Y06",
+      "consensus_plasmids": 33,
+      "circular": 3,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "Y07",
+      "consensus_plasmids": 46,
+      "circular": 7,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "Y08",
+      "consensus_plasmids": 54,
+      "circular": 6,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "Y09",
+      "consensus_plasmids": 32,
+      "circular": 6,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "Y10",
+      "consensus_plasmids": 62,
+      "circular": 6,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "Y11",
+      "consensus_plasmids": 64,
+      "circular": 5,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    },
+    {
+      "sample_id": "Y12",
+      "consensus_plasmids": 52,
+      "circular": 10,
+      "detection_tools": "geNomad, PLASMe, PlasX, Platon"
+    }
+  ],
+  "sections": [
+    {
+      "name": "00_basecalling",
+      "present": false,
+      "status": "not_observed"
+    },
+    {
+      "name": "01_qc",
+      "present": false,
+      "status": "not_observed"
+    },
+    {
+      "name": "02_assembly",
+      "present": false,
+      "status": "not_observed"
+    },
+    {
+      "name": "03_assembly_qc",
+      "present": false,
+      "status": "not_observed"
+    },
+    {
+      "name": "04_plasmid_detection",
+      "present": true,
+      "status": "observed_outputs"
+    },
+    {
+      "name": "05_plasmid_binning",
+      "present": false,
+      "status": "not_observed"
+    },
+    {
+      "name": "06_plasmid_typing",
+      "present": false,
+      "status": "not_observed"
+    },
+    {
+      "name": "07_host_prediction",
+      "present": false,
+      "status": "not_observed"
+    },
+    {
+      "name": "08_annotation",
+      "present": false,
+      "status": "not_observed"
+    },
+    {
+      "name": "09_comparative_genomics",
+      "present": false,
+      "status": "not_observed"
+    },
+    {
+      "name": "10_abundance",
+      "present": true,
+      "status": "observed_outputs"
+    },
+    {
+      "name": "11_diversity",
+      "present": true,
+      "status": "observed_outputs"
+    },
+    {
+      "name": "12_network",
+      "present": true,
+      "status": "observed_outputs"
+    }
+  ],
+  "input_manifest_md5": "2dcefe81b9f158e543260c0cabbf52d8",
+  "samplesheet_md5": "bb2a50e98734959770f07867e0791de0",
+  "runtime_commands": [],
+  "methods": "This report uses only declared outputs from the current execution.\nObserved producers (a version/output record is not proof of a biological hit):\n\n- deseq2_plasmid.R\n- differential_abundance.R\n- diversity.R\n- FastSpar\n- network_prepare.R\n- SIMULATED_CALLS\n- SIMULATED_COVERAGE\n\nVersion evidence as reported by process outputs (some declarations are static, not runtime probes):\n\n- No version evidence recorded.\n\nRecorded originating task commands and runtime probes (full scripts in report_data.json):\n\n- No explicit task command records received.\nThese records describe their originating tasks; resume can reuse those outputs.\n\n\nRequested settings (configuration, not evidence that a tool ran):\n\n```json\n{\n  \"project_name\": \"Simulated cohort\",\n  \"platform\": \"simulated\",\n  \"run_diversity\": true,\n  \"run_differential_internal\": true,\n  \"run_differential_deseq2\": true,\n  \"run_network\": true\n}\n```\n\nComplete runtime CLI arguments and database/model identities are not recorded for every producer. Missing evidence must not be filled from defaults or inferred from directory names.\n",
+  "candidate_tiers": [
+    {
+      "sample_id": "X01",
+      "A": 13,
+      "B": 10,
+      "C": 23
+    },
+    {
+      "sample_id": "X02",
+      "A": 14,
+      "B": 6,
+      "C": 9
+    },
+    {
+      "sample_id": "X03",
+      "A": 19,
+      "B": 11,
+      "C": 18
+    },
+    {
+      "sample_id": "X04",
+      "A": 22,
+      "B": 16,
+      "C": 32
+    },
+    {
+      "sample_id": "X05",
+      "A": 11,
+      "B": 15,
+      "C": 24
+    },
+    {
+      "sample_id": "X06",
+      "A": 19,
+      "B": 7,
+      "C": 20
+    },
+    {
+      "sample_id": "X07",
+      "A": 15,
+      "B": 11,
+      "C": 17
+    },
+    {
+      "sample_id": "X08",
+      "A": 30,
+      "B": 20,
+      "C": 23
+    },
+    {
+      "sample_id": "X09",
+      "A": 31,
+      "B": 14,
+      "C": 19
+    },
+    {
+      "sample_id": "X10",
+      "A": 12,
+      "B": 12,
+      "C": 16
+    },
+    {
+      "sample_id": "X11",
+      "A": 19,
+      "B": 22,
+      "C": 31
+    },
+    {
+      "sample_id": "X12",
+      "A": 20,
+      "B": 12,
+      "C": 19
+    },
+    {
+      "sample_id": "Y01",
+      "A": 25,
+      "B": 9,
+      "C": 11
+    },
+    {
+      "sample_id": "Y02",
+      "A": 24,
+      "B": 11,
+      "C": 15
+    },
+    {
+      "sample_id": "Y03",
+      "A": 27,
+      "B": 15,
+      "C": 29
+    },
+    {
+      "sample_id": "Y04",
+      "A": 21,
+      "B": 25,
+      "C": 28
+    },
+    {
+      "sample_id": "Y05",
+      "A": 22,
+      "B": 12,
+      "C": 25
+    },
+    {
+      "sample_id": "Y06",
+      "A": 10,
+      "B": 9,
+      "C": 14
+    },
+    {
+      "sample_id": "Y07",
+      "A": 17,
+      "B": 12,
+      "C": 17
+    },
+    {
+      "sample_id": "Y08",
+      "A": 20,
+      "B": 16,
+      "C": 18
+    },
+    {
+      "sample_id": "Y09",
+      "A": 8,
+      "B": 8,
+      "C": 16
+    },
+    {
+      "sample_id": "Y10",
+      "A": 24,
+      "B": 12,
+      "C": 26
+    },
+    {
+      "sample_id": "Y11",
+      "A": 25,
+      "B": 19,
+      "C": 20
+    },
+    {
+      "sample_id": "Y12",
+      "A": 17,
+      "B": 12,
+      "C": 23
+    }
+  ]
+}

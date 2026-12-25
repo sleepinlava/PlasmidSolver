@@ -1,0 +1,4 @@
+**
+!containers/plasme/Dockerfile
+!containers/plasme/conda-linux-64.lock
+!bin/plasme_runtime.py

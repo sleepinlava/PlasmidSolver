@@ -1,0 +1,46 @@
+{
+  "status": "validated",
+  "sample_ids": [
+    "X01",
+    "X02",
+    "X03",
+    "X04",
+    "X05",
+    "X06",
+    "X07",
+    "X08",
+    "X09",
+    "X10",
+    "X11",
+    "X12",
+    "Y01",
+    "Y02",
+    "Y03",
+    "Y04",
+    "Y05",
+    "Y06",
+    "Y07",
+    "Y08",
+    "Y09",
+    "Y10",
+    "Y11",
+    "Y12"
+  ],
+  "tables": {
+    "contigs": {
+      "features": 121,
+      "samples": 24
+    },
+    "plasmids": {
+      "features": 120,
+      "samples": 24
+    }
+  },
+  "input_sha256": {
+    "tables/contig_abundance.tsv": "b1df1d2b73ace19fd9fd5fdfaff995fcd0f0a3e665a97bc59aa170c16b82d075",
+    "tables/plasmid_abundance.tsv": "f27ae721816eb95dbf0aa1eb8ad4ccd603e698a4be8e6a01b30d054bc95063c6",
+    "tables/sample_states.tsv": "8a521f5ddbf811c6a1d91b7bc427b982baf13f5486c18ac99afdeb6fa6df985d",
+    "samples.tsv": "864deaacbf12bd23b3a319fecc7e133a9b4abdc41a7036f4ac951f3cda814e97"
+  },
+  "empty_semantics": "Empty feature sets require producer state0; measured zeros remain full-cohort rows; missing producers/measurements fail"
+}

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Check the index, including partially staged files, before writing a commit.
+exec python3 -B tools/check_repository_privacy.py --staged

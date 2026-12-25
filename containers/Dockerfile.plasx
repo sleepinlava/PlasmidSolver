@@ -1,0 +1,18 @@
+# Separate targets because the two locked Python environments are incompatible.
+# The verified upstream source trees and databases remain Nextflow inputs.
+FROM docker.io/mambaorg/micromamba@sha256:b61105e17d910735a6cc3db188d349c67623306560328495424ddac551785599 AS base
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends procps && rm -rf /var/lib/apt/lists/*
+USER $MAMBA_USER
+ENV ENV_NAME=runtime
+ENV PATH=/opt/conda/envs/runtime/bin:$PATH
+
+FROM base AS plasx
+COPY --chown=$MAMBA_USER:$MAMBA_USER envs/plasx-linux-64.lock /tmp/runtime.lock
+RUN micromamba create -y -n runtime -f /tmp/runtime.lock && micromamba clean --all --yes \
+    && python3 -c 'import pandas, scipy, sklearn, numba, blosc' && mmseqs version
+
+FROM base AS plasx-anvio
+COPY --chown=$MAMBA_USER:$MAMBA_USER envs/plasx-anvio-linux-64.lock /tmp/runtime.lock
+RUN micromamba create -y -n runtime -f /tmp/runtime.lock && micromamba clean --all --yes \
+    && python3 -c 'import pandas, scipy, sklearn, numba, pysam' && diamond version && hmmsearch -h > /dev/null

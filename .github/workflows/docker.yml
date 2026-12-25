@@ -1,0 +1,127 @@
+name: Docker
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: docker-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Check privacy and package inputs before building or publishing
+        run: |
+          python3 -B tools/check_repository_privacy.py
+          python3 -B tests/test_repository_privacy.py -v
+          python3 -B tests/test_repository_layout.py -v
+
+      # Use the runner's Docker builder so loading the ~9 GB image set
+      # doesn't create another full copy in a separate BuildKit container.
+      - name: Check Docker and enable caching on compatible runners
+        run: |
+          docker buildx inspect default
+          if docker info --format '{{json .DriverStatus}}' | grep -q 'io.containerd.snapshotter.v1'; then
+            echo 'GHA_CACHE=true' >> "$GITHUB_ENV"
+          fi
+
+      - name: Build and load all five images
+        uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7
+        with:
+          builder: default
+          source: .
+          files: docker-bake.hcl
+          load: true
+          set: |
+            *.labels.org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            *.labels.org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Record image sizes and IDs
+        run: |
+          set -euo pipefail
+          docker buildx bake --print | jq -er '.target | to_entries[] | [.key, .value.tags[0]] | @tsv' > "$RUNNER_TEMP/images.tsv"
+          {
+            echo '| Image | Size | Image ID |'
+            echo '| --- | ---: | --- |'
+            while read -r _ image; do
+              size=$(docker image inspect --format '{{.Size}}' "$image")
+              id=$(docker image inspect --format '{{.Id}}' "$image")
+              echo "| $image | $(numfmt --to=iec-i --suffix=B "$size") | ${id:7:12} |"
+            done < "$RUNNER_TEMP/images.tsv"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the packaged workflow and task runtimes
+        run: tests/docker/smoke.sh
+
+      - name: Run the Nextflow report with Docker
+        run: tests/docker/report.sh
+
+      - name: Publish the tested images to GHCR
+        if: >-
+          github.event_name == 'push' &&
+          github.event.repository.private == false &&
+          startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected vMAJOR.MINOR.PATCH"; exit 1; }
+          version=$(sed -nE "s/^[[:space:]]*version[[:space:]]*=[[:space:]]*'([0-9.]+)'[[:space:]]*$/\1/p" nextflow.config)
+          [[ "$tag" == "v$version" ]] || { echo "Tag and manifest differ"; exit 1; }
+          [[ $(wc -l < "$RUNNER_TEMP/images.tsv") -eq 5 ]]
+
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          # Publish the complete version before moving any rolling tag.
+          while read -r target image; do
+            remote="ghcr.io/${GITHUB_REPOSITORY,,}"
+            if [[ "$target" != runner ]]; then remote+="-$target"; fi
+            printf '%s\t%s\n' "$remote" "$image" >> "$RUNNER_TEMP/publish.tsv"
+            docker tag "$image" "$remote:$tag"
+            if ! docker push "$remote:$tag"; then
+              echo "::error::Check package access for $remote"
+              echo "$image" >> "$RUNNER_TEMP/unpublished"
+            fi
+          done < "$RUNNER_TEMP/images.tsv"
+          if [[ -s "$RUNNER_TEMP/unpublished" ]]; then
+            echo 'EXPORT_UNPUBLISHED=true' >> "$GITHUB_ENV"
+            exit 1
+          fi
+          for alias in "sha-$GITHUB_SHA" latest; do
+            while read -r remote image; do
+              docker tag "$image" "$remote:$alias"
+              docker push "$remote:$alias"
+            done < "$RUNNER_TEMP/publish.tsv"
+          done
+
+      - name: Retain tested images for a retry when registry access fails
+        if: failure() && env.EXPORT_UNPUBLISHED == 'true'
+        run: |
+          set -euo pipefail
+          mapfile -t images < "$RUNNER_TEMP/unpublished"
+          docker save "${images[@]}" | gzip -1 > "$RUNNER_TEMP/unpublished.tar.gz"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure() && env.EXPORT_UNPUBLISHED == 'true'
+        with:
+          name: tested-images-${{ github.sha }}
+          path: ${{ runner.temp }}/unpublished.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
